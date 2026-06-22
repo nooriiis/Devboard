@@ -1,0 +1,15 @@
+.title {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    align-items: center;
+
+    .title-icon {
+        font-size: 36px;
+    }
+}
+
+.header-nav {
+    display: flex;
+    gap: 12px;
+}

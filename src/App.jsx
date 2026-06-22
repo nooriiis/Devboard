@@ -1,122 +1,135 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import "./App.css";
+import Header from "./components/header/Header";
+import { createTheme, ThemeProvider } from "@mui/material";
 
-function App() {
-  const [count, setCount] = useState(0)
+import Tasks from "./features/Tasks/components/Tasks.jsx";
+import { Route, Routes } from "react-router";
 
+const darkTheme = createTheme({
+  palette: {
+    mode: "dark",
+    background: {
+      default: "#0f1117",
+      paper: "#151922",
+    },
+    primary: {
+      main: "#7c5cff",
+    },
+    secondary: {
+      main: "#60a5fa",
+    },
+    success: {
+      main: "#4ade80",
+    },
+    warning: {
+      main: "#facc15",
+    },
+    error: {
+      main: "#f87171",
+    },
+    text: {
+      primary: "#f8fafc",
+      secondary: "#94a3b8",
+      disabled: "#64748b",
+    },
+    divider: "rgba(148, 163, 184, 0.16)",
+  },
+
+  typography: {
+    fontFamily: `"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`,
+    h1: {
+      fontSize: "3rem",
+      fontWeight: 800,
+      letterSpacing: "-0.04em",
+    },
+    h4: {
+      fontSize: "2rem",
+      fontWeight: 800,
+      letterSpacing: "-0.04em",
+    },
+    h6: {
+      fontWeight: 700,
+      letterSpacing: "-0.02em",
+    },
+    body1: {
+      fontSize: "0.95rem",
+    },
+    body2: {
+      fontSize: "0.85rem",
+      color: "#94a3b8",
+    },
+    button: {
+      textTransform: "none",
+      fontWeight: 700,
+    },
+  },
+
+  shape: {
+    borderRadius: 14,
+  },
+
+  components: {
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: "none",
+          backgroundColor: "#151922",
+          border: "1px solid rgba(148, 163, 184, 0.14)",
+        },
+      },
+    },
+
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 10,
+          paddingInline: 18,
+        },
+        containedPrimary: {
+          boxShadow: "0 12px 30px rgba(124, 92, 255, 0.35)",
+        },
+      },
+    },
+
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderColor: "rgba(148, 163, 184, 0.14)",
+        },
+        head: {
+          color: "#cbd5e1",
+          fontWeight: 700,
+          fontSize: "0.8rem",
+        },
+        body: {
+          color: "#f8fafc",
+          fontSize: "0.85rem",
+        },
+      },
+    },
+
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root": {
+            borderRadius: 10,
+            backgroundColor: "rgba(15, 17, 23, 0.65)",
+          },
+        },
+      },
+    },
+  },
+});
+
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documenetation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <ThemeProvider theme={darkTheme}>
+      <div className="App">
+        <Header />
+        <Routes>
+          <Route path="/tasks" element={<Tasks />} />
+        </Routes>
+      </div>
+    </ThemeProvider>
+  );
 }
-
-export default App
