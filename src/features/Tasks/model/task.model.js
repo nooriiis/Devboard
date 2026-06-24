@@ -21,6 +21,7 @@ export const createTask = (data = {}) => ({
   taskNumber: "",
   title: "",
   link: "",
+  release: "",
   region: "",
   status: TASK_STATUS.NOT_STARTED,
   testStatus: TEST_STATUS.NOT_TESTED,

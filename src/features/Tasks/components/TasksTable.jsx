@@ -23,7 +23,6 @@ import MenuItem from "@mui/material/MenuItem";
 import AddIcon from "@mui/icons-material/Add";
 import LaunchSharpIcon from "@mui/icons-material/LaunchSharp";
 import Chip from "@mui/material/Chip";
-import Stack from "@mui/material/Stack";
 import Link from "@mui/material/Link";
 import {
   createTask,
@@ -32,35 +31,125 @@ import {
   TASK_STATUS,
 } from "../model/task.model.js";
 
-const STORAGE_KEY = "tasks";
+const STORAGE_TASKS = "tasks";
+const STORAGE_RELEASES = "releases";
+
+const isTaskValid = (task) =>
+  hasText(task.taskNumber) &&
+  hasText(task.title) &&
+  hasText(task.link) &&
+  hasText(task.region);
+
+const hasText = (value) => String(value ?? "").trim().length > 0;
+
+const loadSavedTasks = () => {
+  const savedTasks = localStorage.getItem(STORAGE_TASKS);
+
+  if (!savedTasks) {
+    return [];
+  }
+
+  try {
+    const parsedTasks = JSON.parse(savedTasks);
+
+    if (!Array.isArray(parsedTasks)) {
+      return [];
+    }
+
+    return parsedTasks.map((task) => createTask(task)).filter(isTaskValid);
+  } catch {
+    return [];
+  }
+};
+
+function TableToolbar({ isAddDisabled, onAddRow }) {
+  return (
+    <Toolbar
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        backgroundColor: "#3a3a3a",
+      }}
+    >
+      <Typography
+        variant="h6"
+        sx={{
+          color: "var(--color-text-primary)",
+        }}
+      >
+        Tasks
+      </Typography>
+
+      <Button
+        variant="outlined"
+        onClick={onAddRow}
+        disabled={isAddDisabled}
+        sx={{ color: "var(--color-text-secondary)" }}
+      >
+        <AddIcon></AddIcon>
+        Add Row
+      </Button>
+    </Toolbar>
+  );
+}
 
 // JS
 export default function TasksTable() {
-  const [tasks, setTasks] = useState(() => {
-    const savedTasks = localStorage.getItem(STORAGE_KEY);
-
-    return savedTasks ? JSON.parse(savedTasks) : [];
-  });
+  const [tasks, setTasks] = useState(loadSavedTasks);
   const [editingRowId, setEditingRowId] = useState(null);
+  const [draftRowId, setDraftRowId] = useState(null);
+
+  const [releases, setReleases] = useState(() => {
+    const savedReleases = localStorage.getItem(STORAGE_RELEASES);
+
+    return savedReleases ? JSON.parse(savedReleases) : [];
+  });
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  }, [tasks]);
+    const tasksToSave =
+      draftRowId === null
+        ? tasks
+        : tasks.filter((task) => task.id !== draftRowId);
+
+    localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasksToSave));
+  }, [draftRowId, tasks]);
 
   const handleAddRow = () => {
     const newTask = createTask();
 
     setTasks((prevTasks) => [...prevTasks, newTask]);
     setEditingRowId(newTask.id);
+    setDraftRowId(newTask.id);
+  };
+
+  const handleSaveRow = (task) => {
+    const isValid = isTaskValid(task);
+
+    if (!isValid) {
+      return;
+    }
+
+    setEditingRowId(null);
+    setDraftRowId((currentDraftRowId) =>
+      currentDraftRowId === task.id ? null : currentDraftRowId,
+    );
   };
 
   const handleDeleteRow = (id) => {
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
+    setDraftRowId((currentDraftRowId) =>
+      currentDraftRowId === id ? null : currentDraftRowId,
+    );
   };
 
   const handleCancelRow = (id) => {
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
     setEditingRowId(null);
+    setDraftRowId((currentDraftRowId) =>
+      currentDraftRowId === id ? null : currentDraftRowId,
+    );
   };
 
   const getStatusColor = (status) => {
@@ -75,26 +164,6 @@ export default function TasksTable() {
     return "default";
   };
 
-  const handleSaveRow = (task) => {
-    const isValid =
-      task.taskNumber.trim() &&
-      task.title.trim() &&
-      task.link.trim() &&
-      task.region.trim();
-
-    if (!isValid) {
-      return;
-    }
-
-    setEditingRowId(null);
-  };
-
-  const isTaskValid = (task) =>
-    task.taskNumber.trim() &&
-    task.title.trim() &&
-    task.link.trim() &&
-    task.region.trim();
-
   const handleChange = (id, field, value) => {
     setTasks((prevTasks) =>
       prevTasks.map((task) =>
@@ -103,44 +172,14 @@ export default function TasksTable() {
     );
   };
 
-  function TableToolbar() {
-    return (
-      <Toolbar
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          borderBottom: "1px solid",
-          borderColor: "divider",
-          backgroundColor: "#3a3a3a",
-        }}
-      >
-        <Typography
-          variant="h6"
-          sx={{
-            color: "var(--color-text-primary)",
-          }}
-        >
-          Tasks
-        </Typography>
-
-        <Button
-          variant="outlined"
-          onClick={handleAddRow}
-          disabled={editingRowId !== null}
-          sx={{ color: "var(--color-text-secondary)" }}
-        >
-          <AddIcon></AddIcon>
-          Add Row
-        </Button>
-      </Toolbar>
-    );
-  }
-
   // JSX
   return (
     <>
       <section>
-        <TableToolbar />
+        <TableToolbar
+          isAddDisabled={editingRowId !== null}
+          onAddRow={handleAddRow}
+        />
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
@@ -148,6 +187,7 @@ export default function TasksTable() {
                 <TableCell>Task Number</TableCell>
                 <TableCell>Title</TableCell>
                 <TableCell>Link</TableCell>
+                <TableCell>Release</TableCell>
                 <TableCell>Region</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell>Test Status</TableCell>
