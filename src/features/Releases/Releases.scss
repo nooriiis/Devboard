@@ -1,0 +1,64 @@
+.releases-body {
+    padding: 32px 60px 60px;
+}
+
+.releases-info {
+    margin-bottom: 28px;
+}
+
+.releases-panel {
+    margin-bottom: 28px;
+    padding: 28px;
+    border-radius: 12px;
+}
+
+.releases-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.release-form {
+    display: grid;
+    grid-template-columns: minmax(240px, 520px) 180px;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.release-form .MuiButton-root {
+    width: 180px;
+    min-height: 48px;
+    margin-top: 8px;
+}
+
+.release-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text-secondary);
+}
+
+.release-note {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding-top: 16px;
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 760px) {
+    .releases-body {
+        padding: 24px;
+    }
+
+    .release-form {
+        grid-template-columns: 1fr;
+    }
+
+    .release-form .MuiButton-root {
+        width: 100%;
+        margin-top: 0;
+    }
+}

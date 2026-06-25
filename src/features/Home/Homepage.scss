@@ -1,0 +1,68 @@
+.card-primary {
+    --card-color: var(--color-accent);
+}
+
+.card-disabled {
+    --card-color: var(--color-text-disabled);
+}
+
+.card-success {
+    --card-color: #4ade80;
+}
+
+.card-warning {
+    --card-color: #facc15;
+}
+
+.card-error {
+    --card-color: #f87171;
+}
+
+.homepage {
+    padding: 48px 60px;
+}
+
+.homepage-intro {
+    margin-bottom: 28px;
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 22px;
+}
+
+.card-body {
+    width: 220px;
+    height: 100px;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    height: 100%;
+}
+
+.card-icon {
+    section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        background-color: color-mix(
+                in srgb,
+                var(--card-color) 28%,
+                transparent
+        );
+    }
+}
+

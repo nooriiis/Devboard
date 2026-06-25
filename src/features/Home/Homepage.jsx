@@ -1,0 +1,120 @@
+import "./Homepage.scss";
+import { Paper } from "@mui/material";
+import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
+import Typography from "@mui/material/Typography";
+import { TASK_STATUS, TEST_STATUS } from "../Tasks/model/task.model.js";
+
+const STORAGE_TASKS = "tasks";
+
+const loadTasks = () => {
+  try {
+    const parsedTasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || "[]");
+
+    return Array.isArray(parsedTasks) ? parsedTasks : [];
+  } catch {
+    return [];
+  }
+};
+
+const getPercentText = (count, total, label) => {
+  if (total === 0) {
+    return `0% ${label}`;
+  }
+
+  return `${Math.round((count / total) * 100)}% ${label}`;
+};
+
+export default function Homepage() {
+  const tasks = loadTasks();
+  const totalTasks = tasks.length;
+  const notStartedTasks = tasks.filter(
+    (task) => task.status === TASK_STATUS.NOT_STARTED,
+  ).length;
+  const doneTasks = tasks.filter(
+    (task) => task.status === TASK_STATUS.DONE,
+  ).length;
+  const inProgressTasks = tasks.filter(
+    (task) => task.status === TASK_STATUS.IN_PROGRESS,
+  ).length;
+  const failedTasks = tasks.filter(
+    (task) => task.testStatus === TEST_STATUS.FAILED,
+  ).length;
+
+  const cards = [
+    {
+      title: "Total Tasks",
+      value: totalTasks,
+      text: "All tasks in your list",
+      colorClass: "card-primary",
+      icon: <AssignmentOutlinedIcon color="primary" fontSize="large" />,
+    },
+    {
+      title: "Not Started",
+      value: notStartedTasks,
+      text: getPercentText(notStartedTasks, totalTasks, "not started"),
+      colorClass: "card-disabled",
+      icon: <AssignmentOutlinedIcon color="disabled" fontSize="large" />,
+    },
+    {
+      title: "Done",
+      value: doneTasks,
+      text: getPercentText(doneTasks, totalTasks, "completed"),
+      colorClass: "card-success",
+      icon: <CheckCircleOutlineOutlinedIcon color="success" fontSize="large" />,
+    },
+    {
+      title: "In Progress",
+      value: inProgressTasks,
+      text: getPercentText(inProgressTasks, totalTasks, "in progress"),
+      colorClass: "card-warning",
+      icon: <AccessTimeOutlinedIcon color="warning" fontSize="large" />,
+    },
+    {
+      title: "Failed",
+      value: failedTasks,
+      text: getPercentText(failedTasks, totalTasks, "failed tests"),
+      colorClass: "card-error",
+      icon: <CancelOutlinedIcon color="error" fontSize="large" />,
+    },
+  ];
+
+  return (
+    <main className="homepage">
+      <section className="homepage-intro">
+        <Typography variant="h2" color="primary">
+          Dashboard Overview
+        </Typography>
+        <Typography variant="h6" sx={{ color: "text.primary" }}>
+          Task status and release metrics.
+        </Typography>
+      </section>
+
+      <div className="cards">
+        {cards.map((card) => (
+          <Paper className={`card-body ${card.colorClass}`} key={card.title}>
+            <div className="card">
+              <div className="card-icon">
+                <section>{card.icon}</section>
+              </div>
+              <div className="card-text">
+                <Typography variant="body1" color="text.primary">
+                  {card.title}
+                </Typography>
+                <Typography variant="h4" color="text.primary">
+                  {card.value}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {card.text}
+                </Typography>
+              </div>
+              <div className="card-text"></div>
+            </div>
+          </Paper>
+        ))}
+      </div>
+    </main>
+  );
+}

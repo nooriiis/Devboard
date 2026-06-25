@@ -1,9 +1,11 @@
-import "./App.css";
+import "./App.scss";
 import Header from "./components/header/Header";
 import { createTheme, ThemeProvider } from "@mui/material";
 
 import Tasks from "./features/Tasks/components/Tasks.jsx";
-import { Route, Routes } from "react-router";
+import { Route, Routes } from "react-router-dom";
+import Releases from "./features/Releases/Releases.jsx";
+import Homepage from "./features/Home/Homepage.jsx";
 
 const darkTheme = createTheme({
   palette: {
@@ -13,7 +15,7 @@ const darkTheme = createTheme({
       paper: "#151922",
     },
     primary: {
-      main: "#7c5cff",
+      main: "#3b82f6",
     },
     secondary: {
       main: "#60a5fa",
@@ -39,16 +41,16 @@ const darkTheme = createTheme({
     fontFamily: `"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`,
     h1: {
       fontSize: "3rem",
-      fontWeight: 800,
+      fontWeight: 700,
       letterSpacing: "-0.04em",
     },
     h4: {
       fontSize: "2rem",
-      fontWeight: 800,
+      fontWeight: 600,
       letterSpacing: "-0.04em",
     },
     h6: {
-      fontWeight: 700,
+      fontWeight: 600,
       letterSpacing: "-0.02em",
     },
     body1: {
@@ -91,6 +93,14 @@ const darkTheme = createTheme({
       },
     },
 
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#1d2128",
+        },
+      },
+    },
+
     MuiTableCell: {
       styleOverrides: {
         root: {
@@ -127,7 +137,9 @@ export default function App() {
       <div className="App">
         <Header />
         <Routes>
+          <Route path="/" element={<Homepage />} />
           <Route path="/tasks" element={<Tasks />} />
+          <Route path="/releases" element={<Releases />} />
         </Routes>
       </div>
     </ThemeProvider>

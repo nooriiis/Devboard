@@ -1,0 +1,33 @@
+.table-info {
+  padding: 20px 0 0 60px;
+}
+
+.table-container {
+  padding: 60px 60px 0 60px;
+}
+
+.tasks-panel {
+  margin-bottom: 28px;
+  padding: 28px;
+  border-radius: 12px;
+}
+
+.tasks-table-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 760px) {
+  .table-info {
+    padding: 24px 24px 0;
+  }
+
+  .table-container {
+    padding: 32px 24px 0;
+  }
+
+  .tasks-table-actions .MuiButton-root {
+    width: 100%;
+  }
+}

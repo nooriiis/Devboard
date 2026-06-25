@@ -1,22 +1,20 @@
-import "./Header.css";
-import * as React from "react";
+import "./Header.scss";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import CrueltyFreeIcon from "@mui/icons-material/CrueltyFree";
-import { Box, Button, Divider } from "@mui/material";
-import { useNavigate } from "react-router";
-import { Link as RouterLink } from "react-router-dom";
+import { Button, Divider } from "@mui/material";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import Link from "@mui/material/Link";
 
 export default function Header() {
   const navigate = useNavigate();
-  const handleReleasesNavMenu = () => {
-    console.log("Releases");
+  const handleTasksNavMenu = () => {
+    navigate("/tasks");
   };
 
-  const handleToDoNavMenu = () => {
-    navigate("/tasks");
+  const handleReleasesNavMenu = () => {
+    navigate("/releases");
   };
 
   return (
@@ -32,12 +30,11 @@ export default function Header() {
           <Typography
             variant="h6"
             sx={{
-              color: "var(--color-text-primary)",
               cursor: "pointer",
             }}
           >
             <Link component={RouterLink} to="/" underline="none">
-              Devboard
+              DevBoard
             </Link>
           </Typography>
 
@@ -52,7 +49,7 @@ export default function Header() {
 
         <Button
           color="inherit"
-          onClick={handleToDoNavMenu}
+          onClick={handleTasksNavMenu}
           sx={{ color: "var(--color-text-secondary)" }}
         >
           Tasks
