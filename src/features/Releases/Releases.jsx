@@ -1,7 +1,6 @@
 import "./Releases.scss";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Button,
   IconButton,
   Paper,
@@ -15,13 +14,11 @@ import {
   Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import AddCircleOutlinedIcon from "@mui/icons-material/AddCircleOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import SaveIcon from "@mui/icons-material/Save";
 import Chip from "@mui/material/Chip";
@@ -165,33 +162,18 @@ export default function Releases() {
   // JSX
   return (
     <main className="releases-body">
-      <section className="releases-info">
-        <Typography variant="h2" color="text.primary">
-          Releases
-        </Typography>
-        <Typography variant="h6" sx={{ color: "text.secondary" }}>
-          Manage releases that can be selected in tasks.
-        </Typography>
-      </section>
-
       <Paper className="releases-panel">
-        <div className="releases-panel-title">
-          <AddCircleOutlinedIcon color="primary" />
-          <Typography variant="h6">Add New Release</Typography>
-        </div>
-
-        {releaseError ? <Alert severity="error">{releaseError}</Alert> : null}
-
         <div className="release-form">
           <TextField
             label="Release Name"
             placeholder="e.g. 26.3"
+            size="small"
             value={newReleaseName}
             onChange={(event) => setNewReleaseName(event.target.value)}
-            helperText="Enter a unique release identifier (e.g. 26.3, 26.4)"
           />
           <Button
             variant="contained"
+            size="small"
             startIcon={<AddIcon />}
             onClick={handleAddRelease}
             disabled={
@@ -200,13 +182,6 @@ export default function Releases() {
           >
             Add Release
           </Button>
-        </div>
-      </Paper>
-
-      <Paper className="releases-panel">
-        <div className="releases-panel-title">
-          <FormatListBulletedIcon color="primary" />
-          <Typography variant="h6">Existing Releases</Typography>
         </div>
 
         <TableContainer>

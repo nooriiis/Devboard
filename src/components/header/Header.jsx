@@ -13,17 +13,9 @@ import { useState } from "react";
 export default function Header() {
   const [darkMode, setDarkMode] = useState(true);
 
-  const navigate = useNavigate();
-  const handleTasksNavMenu = () => {
-    navigate("/tasks");
-  };
-
-  const handleReleasesNavMenu = () => {
-    navigate("/releases");
-  };
-
+  // JSX
   return (
-    <AppBar position="static" component="header">
+    <AppBar position="static" component="header" className="header">
       <Toolbar className="header-toolbar">
         <section className="title">
           <img src={Logo} alt="Devboard" />
@@ -31,8 +23,8 @@ export default function Header() {
             variant="h6"
             sx={{
               cursor: "pointer",
-              fontWeight: 500,
-              fontSize: 22,
+              fontWeight: 400,
+              fontSize: 18,
             }}
           >
             <Link component={RouterLink} to="/" underline="none">
@@ -40,35 +32,8 @@ export default function Header() {
             </Link>
           </Typography>
 
-          <Divider
-            orientation="vertical"
-            flexItem
-            sx={{
-              mr: 2,
-            }}
-          />
+          <Divider orientation="vertical" flexItem />
         </section>
-
-        <Button
-          color="inherit"
-          onClick={handleTasksNavMenu}
-          sx={{ color: "var(--color-text-secondary)", letterSpacing: "0.04em" }}
-        >
-          Tasks
-        </Button>
-
-        <div className="header-nav">
-          <Button
-            color="inherit"
-            onClick={handleReleasesNavMenu}
-            sx={{
-              color: "var(--color-text-secondary)",
-              letterSpacing: "0.04em",
-            }}
-          >
-            Releases
-          </Button>
-        </div>
 
         <div className="theme-icon">
           {darkMode ? (

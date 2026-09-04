@@ -1,11 +1,16 @@
 import "./Homepage.scss";
-import { Paper } from "@mui/material";
+import { Divider, Paper } from "@mui/material";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import Typography from "@mui/material/Typography";
 import { TASK_STATUS, TEST_STATUS } from "../Tasks/model/task.model.js";
+import TasksTable from "../Tasks/components/TasksTable.jsx";
+import Releases from "../Releases/Releases.jsx";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import { useState } from "react";
 
 const STORAGE_TASKS = "tasks";
 
@@ -81,18 +86,25 @@ export default function Homepage() {
     },
   ];
 
+  const [activeTab, setActiveTab] = useState(0);
+
+  const handleTabChange = (event, newValue) => {
+    setActiveTab(newValue);
+  };
+
+  // JSX
   return (
     <main className="homepage">
       <section className="homepage-intro">
-        <Typography variant="h2" color="text.primary">
-          Dashboard Overview
+        <Typography variant="h4" color="text.primary">
+          Workspace
         </Typography>
-        <Typography variant="h6" sx={{ color: "text.secondary" }}>
-          Task status and release metrics.
+        <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
+          Tasks, releases and testing progress.
         </Typography>
       </section>
 
-      <div className="cards">
+      <section className="cards">
         {cards.map((card) => (
           <Paper className={`card-body ${card.colorClass}`} key={card.title}>
             <div className="card">
@@ -103,17 +115,30 @@ export default function Homepage() {
                 <Typography variant="body1" color="text.primary">
                   {card.title}
                 </Typography>
-                <Typography variant="h4" color="text.primary">
+                <Typography variant="h5" color="text.primary">
                   {card.value}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {card.text}
                 </Typography>
               </div>
-              <div className="card-text"></div>
             </div>
           </Paper>
         ))}
+      </section>
+
+      <div className="tabs">
+        <Tabs value={activeTab} onChange={handleTabChange}>
+          <Tab label="Tasks" />
+          <Tab label="Releases" />
+        </Tabs>
+
+        <Divider orientation="horizontal" flexItem />
+
+        <div className="tabs-body">
+          {activeTab === 0 && <TasksTable />}
+          {activeTab === 1 && <Releases />}
+        </div>
       </div>
     </main>
   );
