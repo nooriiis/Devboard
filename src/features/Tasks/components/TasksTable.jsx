@@ -1,5 +1,5 @@
 import "./Tasks.scss";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Button,
   Dialog,
@@ -14,6 +14,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   TextField,
 } from "@mui/material";
 import IconButton from "@mui/material/IconButton";
@@ -24,10 +25,12 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import MenuItem from "@mui/material/MenuItem";
 import AddIcon from "@mui/icons-material/Add";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import LaunchSharpIcon from "@mui/icons-material/LaunchSharp";
 import Chip from "@mui/material/Chip";
 import Link from "@mui/material/Link";
-import { loadSavedReleases } from "../../Releases/model/release.model.js";
+import InputAdornment from "@mui/material/InputAdornment";
+import { getReleases } from "../../Releases/service/releases.service.js";
 import {
   createTask,
   REGION,
@@ -71,8 +74,17 @@ export default function TasksTable() {
   const [editingRowId, setEditingRowId] = useState(null);
   const [editingTaskSnapshot, setEditingTaskSnapshot] = useState(null);
   const [draftRowId, setDraftRowId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortConfig, setSortConfig] = useState({
+    field: "taskNumber",
+    direction: "asc",
+  });
   const [taskIdPendingDelete, setTaskIdPendingDelete] = useState(null);
-  const [releases] = useState(loadSavedReleases);
+  const [releases, setReleases] = useState([]);
+
+  useEffect(() => {
+    getReleases().then(setReleases).catch(() => setReleases([]));
+  }, []);
 
   useEffect(() => {
     const tasksToSave =
@@ -161,8 +173,83 @@ export default function TasksTable() {
     return "default";
   };
 
-  const getReleaseName = (releaseId) =>
-    releases.find((release) => release.id === releaseId)?.name || "-";
+  const getReleaseName = useCallback(
+    (releaseId) =>
+      releases.find((release) => release.id === releaseId)?.name || "-",
+    [releases],
+  );
+
+  const getTaskColumnValue = useCallback(
+    (task, field) => {
+      if (field === "release") {
+        return task.release ? getReleaseName(task.release) : "N/A";
+      }
+
+      return task[field] || "";
+    },
+    [getReleaseName],
+  );
+
+  const getTaskSearchValues = useCallback(
+    (task) => [
+      task.taskNumber,
+      task.title,
+      task.link,
+      getTaskColumnValue(task, "release"),
+      task.region,
+      task.status,
+      task.testStatus,
+      task.dateTested,
+      task.comment,
+    ],
+    [getTaskColumnValue],
+  );
+
+  const visibleTasks = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const filteredTasks = normalizedQuery
+      ? tasks.filter((task) =>
+          getTaskSearchValues(task).some((value) =>
+            String(value).toLowerCase().includes(normalizedQuery),
+          ),
+        )
+      : tasks;
+
+    return [...filteredTasks].sort((firstTask, secondTask) => {
+      const firstValue = String(
+        getTaskColumnValue(firstTask, sortConfig.field),
+      );
+      const secondValue = String(
+        getTaskColumnValue(secondTask, sortConfig.field),
+      );
+      const result = firstValue.localeCompare(secondValue, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      });
+
+      return sortConfig.direction === "asc" ? result : -result;
+    });
+  }, [getTaskColumnValue, getTaskSearchValues, searchQuery, sortConfig, tasks]);
+
+  const handleSort = (field) => {
+    setSortConfig((currentSort) => ({
+      field,
+      direction:
+        currentSort.field === field && currentSort.direction === "asc"
+          ? "desc"
+          : "asc",
+    }));
+  };
+
+  const renderSortLabel = (field, label) => (
+    <TableSortLabel
+      active={sortConfig.field === field}
+      direction={sortConfig.field === field ? sortConfig.direction : "asc"}
+      onClick={() => handleSort(field)}
+    >
+      {label}
+    </TableSortLabel>
+  );
 
   const handleChange = (id, field, value) => {
     setTasks((prevTasks) =>
@@ -178,6 +265,26 @@ export default function TasksTable() {
       <section>
         <Paper className="tasks-panel">
           <div className="tasks-table-actions">
+            <TextField
+              className="tasks-search"
+              size="small"
+              placeholder="Search tasks"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchOutlinedIcon
+                        fontSize="small"
+                        sx={{ color: "text.secondary" }}
+                      />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
             <Button
               variant="contained"
               startIcon={<AddIcon />}
@@ -189,25 +296,31 @@ export default function TasksTable() {
             </Button>
           </div>
 
-          <TableContainer>
+          <TableContainer className="tasks-table-scroll">
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Task Number</TableCell>
-                  <TableCell>Title</TableCell>
-                  <TableCell>Link</TableCell>
-                  <TableCell>Release</TableCell>
-                  <TableCell>Region</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Test Status</TableCell>
-                  <TableCell>Date Tested</TableCell>
-                  <TableCell>Comment</TableCell>
+                  <TableCell>
+                    {renderSortLabel("taskNumber", "Task Number")}
+                  </TableCell>
+                  <TableCell>{renderSortLabel("title", "Title")}</TableCell>
+                  <TableCell>{renderSortLabel("link", "Link")}</TableCell>
+                  <TableCell>{renderSortLabel("release", "Release")}</TableCell>
+                  <TableCell>{renderSortLabel("region", "Region")}</TableCell>
+                  <TableCell>{renderSortLabel("status", "Status")}</TableCell>
+                  <TableCell>
+                    {renderSortLabel("testStatus", "Test Status")}
+                  </TableCell>
+                  <TableCell>
+                    {renderSortLabel("dateTested", "Date Tested")}
+                  </TableCell>
+                  <TableCell>{renderSortLabel("comment", "Comment")}</TableCell>
                   <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
 
               <TableBody>
-                {tasks.map((task) => (
+                {visibleTasks.map((task) => (
                   <TableRow key={task.id}>
                     <TableCell>
                       {editingRowId === task.id ? (
@@ -287,9 +400,10 @@ export default function TasksTable() {
                         </TextField>
                       ) : (
                         <Chip
-                          label={getReleaseName(task.release)}
+                          label={
+                            task.release ? getReleaseName(task.release) : "N/A"
+                          }
                           size="small"
-                          color="primary"
                           variant="outlined"
                           sx={{ fontWeight: 600 }}
                         />
@@ -317,7 +431,6 @@ export default function TasksTable() {
                         <Chip
                           label={task.region}
                           size="small"
-                          color="primary"
                           variant="outlined"
                           sx={{ fontWeight: 600 }}
                         />

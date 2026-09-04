@@ -84,10 +84,10 @@ export default function Homepage() {
   return (
     <main className="homepage">
       <section className="homepage-intro">
-        <Typography variant="h2" color="primary">
+        <Typography variant="h2" color="text.primary">
           Dashboard Overview
         </Typography>
-        <Typography variant="h6" sx={{ color: "text.primary" }}>
+        <Typography variant="h6" sx={{ color: "text.secondary" }}>
           Task status and release metrics.
         </Typography>
       </section>

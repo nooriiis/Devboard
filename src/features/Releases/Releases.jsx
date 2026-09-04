@@ -1,6 +1,7 @@
 import "./Releases.scss";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Button,
   IconButton,
   Paper,
@@ -26,9 +27,10 @@ import SaveIcon from "@mui/icons-material/Save";
 import Chip from "@mui/material/Chip";
 import {
   createRelease,
-  loadSavedReleases,
-  STORAGE_RELEASES,
-} from "./model/release.model.js";
+  deleteRelease,
+  getReleases,
+  updateRelease,
+} from "./service/releases.service.js";
 
 const STORAGE_TASKS = "tasks";
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -58,11 +60,13 @@ const formatDate = (date) => {
 };
 
 export default function Releases() {
-  const [releases, setReleases] = useState(loadSavedReleases);
+  const [releases, setReleases] = useState([]);
   const [tasks] = useState(loadTasks);
   const [newReleaseName, setNewReleaseName] = useState("");
   const [editingReleaseId, setEditingReleaseId] = useState(null);
   const [editingReleaseName, setEditingReleaseName] = useState("");
+  const [isLoadingReleases, setIsLoadingReleases] = useState(true);
+  const [releaseError, setReleaseError] = useState("");
 
   const taskCounts = useMemo(
     () =>
@@ -77,8 +81,16 @@ export default function Releases() {
   );
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_RELEASES, JSON.stringify(releases));
-  }, [releases]);
+    getReleases()
+      .then((loadedReleases) => {
+        setReleases(Array.isArray(loadedReleases) ? loadedReleases : []);
+        setReleaseError("");
+      })
+      .catch((error) => {
+        setReleaseError(error.message || "Could not load releases.");
+      })
+      .finally(() => setIsLoadingReleases(false));
+  }, []);
 
   const isDuplicateRelease = (name, ignoredId = null) =>
     releases.some(
@@ -87,18 +99,22 @@ export default function Releases() {
         release.name.toLowerCase() === name.trim().toLowerCase(),
     );
 
-  const handleAddRelease = () => {
+  const handleAddRelease = async () => {
     const name = newReleaseName.trim();
 
     if (!hasText(name) || isDuplicateRelease(name)) {
       return;
     }
 
-    setReleases((currentReleases) => [
-      createRelease({ name }),
-      ...currentReleases,
-    ]);
-    setNewReleaseName("");
+    try {
+      const release = await createRelease(name);
+
+      setReleases((currentReleases) => [release, ...currentReleases]);
+      setNewReleaseName("");
+      setReleaseError("");
+    } catch (error) {
+      setReleaseError(error.message || "Could not save release.");
+    }
   };
 
   const handleStartEdit = (release) => {
@@ -106,38 +122,54 @@ export default function Releases() {
     setEditingReleaseName(release.name);
   };
 
-  const handleSaveRelease = (id) => {
+  const handleSaveRelease = async (id) => {
     const name = editingReleaseName.trim();
 
     if (!hasText(name) || isDuplicateRelease(name, id)) {
       return;
     }
 
-    setReleases((currentReleases) =>
-      currentReleases.map((release) =>
-        release.id === id ? { ...release, name } : release,
-      ),
-    );
-    setEditingReleaseId(null);
-    setEditingReleaseName("");
+    try {
+      const updatedRelease = await updateRelease(id, name);
+
+      setReleases((currentReleases) =>
+        currentReleases.map((release) =>
+          release.id === id ? updatedRelease : release,
+        ),
+      );
+      setEditingReleaseId(null);
+      setEditingReleaseName("");
+      setReleaseError("");
+    } catch (error) {
+      setReleaseError(error.message || "Could not update release.");
+    }
   };
 
-  const handleDeleteRelease = (id) => {
+  const handleDeleteRelease = async (id) => {
     if (taskCounts[id]) {
       return;
     }
 
-    setReleases((currentReleases) =>
-      currentReleases.filter((release) => release.id !== id),
-    );
+    try {
+      await deleteRelease(id);
+
+      setReleases((currentReleases) =>
+        currentReleases.filter((release) => release.id !== id),
+      );
+      setReleaseError("");
+    } catch (error) {
+      setReleaseError(error.message || "Could not delete release.");
+    }
   };
 
   // JSX
   return (
     <main className="releases-body">
       <section className="releases-info">
-        <Typography variant="h2">Releases</Typography>
-        <Typography variant="h6" color="text.secondary">
+        <Typography variant="h2" color="text.primary">
+          Releases
+        </Typography>
+        <Typography variant="h6" sx={{ color: "text.secondary" }}>
           Manage releases that can be selected in tasks.
         </Typography>
       </section>
@@ -147,6 +179,8 @@ export default function Releases() {
           <AddCircleOutlinedIcon color="primary" />
           <Typography variant="h6">Add New Release</Typography>
         </div>
+
+        {releaseError ? <Alert severity="error">{releaseError}</Alert> : null}
 
         <div className="release-form">
           <TextField
@@ -186,6 +220,16 @@ export default function Releases() {
               </TableRow>
             </TableHead>
             <TableBody>
+              {isLoadingReleases ? (
+                <TableRow>
+                  <TableCell colSpan={4}>Loading releases...</TableCell>
+                </TableRow>
+              ) : null}
+              {!isLoadingReleases && releases.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4}>No releases found.</TableCell>
+                </TableRow>
+              ) : null}
               {releases.map((release) => {
                 const taskCount = taskCounts[release.id] || 0;
                 const isEditing = editingReleaseId === release.id;
@@ -202,7 +246,11 @@ export default function Releases() {
                           }
                         />
                       ) : (
-                        <Chip label={release.name} color="primary" />
+                        <Chip
+                          label={release.name}
+                          color="primary"
+                          sx={{ fontWeight: 600 }}
+                        />
                       )}
                     </TableCell>
                     <TableCell>

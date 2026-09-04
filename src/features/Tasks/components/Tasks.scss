@@ -3,7 +3,7 @@
 }
 
 .table-container {
-  padding: 60px 60px 0 60px;
+  padding: 28px 60px 0 60px;
 }
 
 .tasks-panel {
@@ -14,8 +14,30 @@
 
 .tasks-table-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 20px;
+}
+
+.tasks-search {
+  width: 320px;
+}
+
+.tasks-table-scroll {
+  max-height: calc(56px * 10.5);
+  overflow: auto;
+}
+
+.tasks-table-scroll .MuiTableCell-root {
+  height: 56px;
+  box-sizing: border-box;
+}
+
+.tasks-table-scroll .MuiTableHead-root .MuiTableCell-root {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 @media (max-width: 760px) {
@@ -28,6 +50,15 @@
   }
 
   .tasks-table-actions .MuiButton-root {
+    width: 100%;
+  }
+
+  .tasks-table-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tasks-search {
     width: 100%;
   }
 }
