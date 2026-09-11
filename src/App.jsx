@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider } from "@mui/material";
 
 import Tasks from "./features/Tasks/components/Tasks.jsx";
 import { Route, Routes } from "react-router-dom";
-import Releases from "./features/Releases/Releases.jsx";
+import Releases from "./features/Releases/components/Releases.jsx";
 import Homepage from "./features/Home/Homepage.jsx";
 
 const darkPalette = {

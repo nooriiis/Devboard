@@ -11,7 +11,6 @@ import {
   TableHead,
   TableRow,
   TextField,
-  Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
@@ -27,7 +26,7 @@ import {
   deleteRelease,
   getReleases,
   updateRelease,
-} from "./service/releases.service.js";
+} from "../service/releases.service.js";
 
 const STORAGE_TASKS = "tasks";
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -183,6 +182,12 @@ export default function Releases() {
             Add Release
           </Button>
         </div>
+
+        {releaseError ? (
+          <div className="release-error" role="alert">
+            {releaseError}
+          </div>
+        ) : null}
 
         <TableContainer>
           <Table>

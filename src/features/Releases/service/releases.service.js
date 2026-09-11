@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_RELEASES_API_URL || "/api/releases";
+const API_URL = "http://localhost:4000/releases";
 
 const handleResponse = async (response) => {
   if (response.status === 204) {
@@ -8,7 +8,7 @@ const handleResponse = async (response) => {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message || "Release request failed.");
+    throw new Error(data?.message || "Request failed.");
   }
 
   return data;

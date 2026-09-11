@@ -7,7 +7,7 @@ import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutli
 import Typography from "@mui/material/Typography";
 import { TASK_STATUS, TEST_STATUS } from "../Tasks/model/task.model.js";
 import TasksTable from "../Tasks/components/TasksTable.jsx";
-import Releases from "../Releases/Releases.jsx";
+import Releases from "../Releases/components/Releases.jsx";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import { useState } from "react";

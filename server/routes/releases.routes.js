@@ -32,6 +32,8 @@ const saveReleases = async (releases) => {
   await rename(releasesTempFile, releasesFile);
 };
 
+//CRUD
+
 router.get("/", async (req, res) => {
   const releases = await readReleases();
 
