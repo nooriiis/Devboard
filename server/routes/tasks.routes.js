@@ -1,10 +1,9 @@
 import express from "express";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 
 const router = express.Router();
 const tasksFile = new URL("../data/tasks.json", import.meta.url);
-const tasksTempFile = new URL("../data/tasks.json.tmp", import.meta.url);
 const tasksDirectory = new URL("../data/", import.meta.url);
 
 const readTasks = async () => {
@@ -24,8 +23,7 @@ const readTasks = async () => {
 
 const saveTasks = async (tasks) => {
   await mkdir(tasksDirectory, { recursive: true });
-  await writeFile(tasksTempFile, `${JSON.stringify(tasks, null, 2)}\n`, "utf8");
-  await rename(tasksTempFile, tasksFile);
+  await writeFile(tasksFile, `${JSON.stringify(tasks, null, 2)}\n`, "utf8");
 };
 
 //CRUD
@@ -70,26 +68,34 @@ router.put("/:id", async (req, res) => {
     return res.status(400).json({ message: "Task number is required." });
   }
 
-  const tasks = await reaTasks();
-  const task = tasks.find((item) => item.id === req.params.id);
+  const tasks = await readTasks();
+  const taskIndex = tasks.findIndex((item) => item.id === req.params.id);
 
-  if (!task) {
+  if (taskIndex === -1) {
     return res.status(404).json({ message: "Task not found." });
   }
 
   const isDuplicate = tasks.some(
     (item) =>
       item.id !== req.params.id &&
-      item.taskNumber.toLowerCase() === taskNumber.toLowerCase(),
+      String(item.taskNumber).toLowerCase() === taskNumber.toLowerCase(),
   );
 
   if (isDuplicate) {
     return res.status(409).json({ message: "Task already exists." });
   }
 
-  task.taskNumber = taskNumber;
+  const updatedTask = {
+    ...tasks[taskIndex],
+    ...req.body,
+    id: tasks[taskIndex].id,
+    taskNumber,
+  };
+
+  tasks[taskIndex] = updatedTask;
+
   await saveTasks(tasks);
-  res.json(task);
+  res.json(updatedTask);
 });
 
 router.delete("/:id", async (req, res) => {

@@ -1,11 +1,10 @@
 import "./App.scss";
 import Header from "./components/header/Header";
 import { createTheme, ThemeProvider } from "@mui/material";
-
-import Tasks from "./features/Tasks/components/Tasks.jsx";
 import { Route, Routes } from "react-router-dom";
 import Releases from "./features/Releases/components/Releases.jsx";
 import Homepage from "./features/Home/Homepage.jsx";
+import TasksTable from "./features/Tasks/components/TasksTable.jsx";
 
 const darkPalette = {
   mode: "dark",
@@ -146,7 +145,7 @@ export default function App() {
         <Header />
         <Routes>
           <Route path="/" element={<Homepage />} />
-          <Route path="/tasks" element={<Tasks />} />
+          <Route path="/tasks" element={<TasksTable />} />
           <Route path="/releases" element={<Releases />} />
         </Routes>
       </div>

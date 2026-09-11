@@ -32,13 +32,17 @@ import Link from "@mui/material/Link";
 import InputAdornment from "@mui/material/InputAdornment";
 import { getReleases } from "../../Releases/service/releases.service.js";
 import {
-  createTask,
   REGION,
   TEST_STATUS,
   TASK_STATUS,
 } from "../model/task.model.js";
-
-const STORAGE_TASKS = "tasks";
+import { createTask as createTaskModel } from "../model/task.model.js";
+import {
+  createTask,
+  deleteTask,
+  getTasks,
+  updateTask,
+} from "../service/tasks.service.js";
 
 const hasText = (value) => String(value ?? "").trim().length > 0;
 
@@ -48,29 +52,9 @@ const isTaskValid = (task) =>
   hasText(task.link) &&
   hasText(task.region);
 
-const loadSavedTasks = () => {
-  const savedTasks = localStorage.getItem(STORAGE_TASKS);
-
-  if (!savedTasks) {
-    return [];
-  }
-
-  try {
-    const parsedTasks = JSON.parse(savedTasks);
-
-    if (!Array.isArray(parsedTasks)) {
-      return [];
-    }
-
-    return parsedTasks.map((task) => createTask(task)).filter(isTaskValid);
-  } catch {
-    return [];
-  }
-};
-
 // JS
 export default function TasksTable() {
-  const [tasks, setTasks] = useState(loadSavedTasks);
+  const [tasks, setTasks] = useState([]);
   const [editingRowId, setEditingRowId] = useState(null);
   const [editingTaskSnapshot, setEditingTaskSnapshot] = useState(null);
   const [draftRowId, setDraftRowId] = useState(null);
@@ -83,20 +67,23 @@ export default function TasksTable() {
   const [releases, setReleases] = useState([]);
 
   useEffect(() => {
-    getReleases().then(setReleases).catch(() => setReleases([]));
+    getReleases()
+      .then(setReleases)
+      .catch(() => setReleases([]));
   }, []);
 
   useEffect(() => {
-    const tasksToSave =
-      draftRowId === null
-        ? tasks
-        : tasks.filter((task) => task.id !== draftRowId);
-
-    localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasksToSave));
-  }, [draftRowId, tasks]);
+    getTasks()
+      .then((loadedTasks) => {
+        setTasks(Array.isArray(loadedTasks) ? loadedTasks : []);
+      })
+      .catch((error) => {
+        console.log(error.message);
+      });
+  }, []);
 
   const handleAddRow = () => {
-    const newTask = createTask();
+    const newTask = createTaskModel();
 
     setTasks((prevTasks) => [...prevTasks, newTask]);
     setEditingRowId(newTask.id);
@@ -109,18 +96,31 @@ export default function TasksTable() {
     setEditingTaskSnapshot(task);
   };
 
-  const handleSaveRow = (task) => {
+  const handleSaveRow = async (task) => {
     const isValid = isTaskValid(task);
 
     if (!isValid) {
       return;
     }
 
-    setEditingRowId(null);
-    setEditingTaskSnapshot(null);
-    setDraftRowId((currentDraftRowId) =>
-      currentDraftRowId === task.id ? null : currentDraftRowId,
-    );
+    try {
+      const savedTask = draftRowId === task.id
+        ? await createTask(task)
+        : await updateTask(task.id, task);
+
+      setTasks((prevTasks) =>
+        prevTasks.map((currentTask) =>
+          currentTask.id === task.id ? savedTask : currentTask,
+        ),
+      );
+      setEditingRowId(null);
+      setEditingTaskSnapshot(null);
+      setDraftRowId((currentDraftRowId) =>
+        currentDraftRowId === task.id ? null : currentDraftRowId,
+      );
+    } catch (error) {
+      console.log(error.message);
+    }
   };
 
   const handleDeleteRow = (id) => {
@@ -136,13 +136,23 @@ export default function TasksTable() {
     );
   };
 
-  const handleConfirmDeleteRow = () => {
+  const handleConfirmDeleteRow = async () => {
     if (taskIdPendingDelete === null) {
       return;
     }
 
-    handleDeleteRow(taskIdPendingDelete);
-    setTaskIdPendingDelete(null);
+    const id = taskIdPendingDelete;
+
+    try {
+      if (draftRowId !== id) {
+        await deleteTask(id);
+      }
+
+      handleDeleteRow(id);
+      setTaskIdPendingDelete(null);
+    } catch (error) {
+      console.log(error.message);
+    }
   };
 
   const handleCancelRow = (id) => {
@@ -215,7 +225,7 @@ export default function TasksTable() {
         )
       : tasks;
 
-    return [...filteredTasks].sort((firstTask, secondTask) => {
+    const sortedTasks = [...filteredTasks].sort((firstTask, secondTask) => {
       const firstValue = String(
         getTaskColumnValue(firstTask, sortConfig.field),
       );
@@ -229,7 +239,24 @@ export default function TasksTable() {
 
       return sortConfig.direction === "asc" ? result : -result;
     });
-  }, [getTaskColumnValue, getTaskSearchValues, searchQuery, sortConfig, tasks]);
+
+    if (draftRowId !== null) {
+      const draftTask = sortedTasks.find((task) => task.id === draftRowId);
+
+      return draftTask
+        ? [draftTask, ...sortedTasks.filter((task) => task.id !== draftRowId)]
+        : sortedTasks;
+    }
+
+    return sortedTasks;
+  }, [
+    draftRowId,
+    getTaskColumnValue,
+    getTaskSearchValues,
+    searchQuery,
+    sortConfig,
+    tasks,
+  ]);
 
   const handleSort = (field) => {
     setSortConfig((currentSort) => ({
@@ -294,6 +321,11 @@ export default function TasksTable() {
             >
               Add Row
             </Button>
+          </div>
+
+          <div className="tasks-total">
+            <span>Total tasks</span>
+            <strong>{tasks.length}</strong>
           </div>
 
           <TableContainer className="tasks-table-scroll">

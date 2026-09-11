@@ -24,8 +24,20 @@
   width: 320px;
 }
 
+.tasks-total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--color-text-secondary);
+}
+
+.tasks-total strong {
+  color: var(--color-text-primary);
+}
+
 .tasks-table-scroll {
-  max-height: calc(56px * 10.5);
+  max-height: calc(56px * 7);
   overflow: auto;
 }
 
@@ -38,6 +50,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
+  background-color: var(--color-surface);
 }
 
 @media (max-width: 760px) {

@@ -28,6 +28,18 @@
     color: var(--color-text-secondary);
 }
 
+.releases-table-scroll {
+    max-height: calc(56px * 7);
+    overflow: auto;
+}
+
+.releases-table-scroll .MuiTableHead-root .MuiTableCell-root {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-surface);
+}
+
 @media (max-width: 760px) {
     .releases-body {
         padding: 24px;

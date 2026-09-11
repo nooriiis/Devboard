@@ -27,8 +27,8 @@ import {
   getReleases,
   updateRelease,
 } from "../service/releases.service.js";
+import { getTasks } from "../../Tasks/service/tasks.service.js";
 
-const STORAGE_TASKS = "tasks";
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -36,16 +36,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 const hasText = (value) => String(value ?? "").trim().length > 0;
-
-const loadTasks = () => {
-  try {
-    const parsedTasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || "[]");
-
-    return Array.isArray(parsedTasks) ? parsedTasks : [];
-  } catch {
-    return [];
-  }
-};
 
 const formatDate = (date) => {
   const parsedDate = new Date(date);
@@ -56,8 +46,8 @@ const formatDate = (date) => {
 };
 
 export default function Releases() {
+  const [tasks, setTasks] = useState([]);
   const [releases, setReleases] = useState([]);
-  const [tasks] = useState(loadTasks);
   const [newReleaseName, setNewReleaseName] = useState("");
   const [editingReleaseId, setEditingReleaseId] = useState(null);
   const [editingReleaseName, setEditingReleaseName] = useState("");
@@ -67,8 +57,10 @@ export default function Releases() {
   const taskCounts = useMemo(
     () =>
       tasks.reduce((counts, task) => {
-        if (task.release) {
-          counts[task.release] = (counts[task.release] || 0) + 1;
+        const releaseKey = task.release;
+
+        if (releaseKey) {
+          counts[releaseKey] = (counts[releaseKey] || 0) + 1;
         }
 
         return counts;
@@ -86,6 +78,16 @@ export default function Releases() {
         setReleaseError(error.message || "Could not load releases.");
       })
       .finally(() => setIsLoadingReleases(false));
+  }, []);
+
+  useEffect(() => {
+    getTasks()
+      .then((loadedTasks) => {
+        setTasks(Array.isArray(loadedTasks) ? loadedTasks : []);
+      })
+      .catch((error) => {
+        console.log(error.message);
+      });
   }, []);
 
   const isDuplicateRelease = (name, ignoredId = null) =>
@@ -189,7 +191,7 @@ export default function Releases() {
           </div>
         ) : null}
 
-        <TableContainer>
+        <TableContainer className="releases-table-scroll">
           <Table>
             <TableHead>
               <TableRow>
@@ -211,7 +213,8 @@ export default function Releases() {
                 </TableRow>
               ) : null}
               {releases.map((release) => {
-                const taskCount = taskCounts[release.id] || 0;
+                const taskCount =
+                  taskCounts[release.id] || taskCounts[release.name] || 0;
                 const isEditing = editingReleaseId === release.id;
 
                 return (

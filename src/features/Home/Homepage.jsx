@@ -10,19 +10,8 @@ import TasksTable from "../Tasks/components/TasksTable.jsx";
 import Releases from "../Releases/components/Releases.jsx";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import { useState } from "react";
-
-const STORAGE_TASKS = "tasks";
-
-const loadTasks = () => {
-  try {
-    const parsedTasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || "[]");
-
-    return Array.isArray(parsedTasks) ? parsedTasks : [];
-  } catch {
-    return [];
-  }
-};
+import { useEffect, useState } from "react";
+import { getTasks } from "../Tasks/service/tasks.service.js";
 
 const getPercentText = (count, total, label) => {
   if (total === 0) {
@@ -33,7 +22,7 @@ const getPercentText = (count, total, label) => {
 };
 
 export default function Homepage() {
-  const tasks = loadTasks();
+  const [tasks, setTasks] = useState([]);
   const totalTasks = tasks.length;
   const notStartedTasks = tasks.filter(
     (task) => task.status === TASK_STATUS.NOT_STARTED,
@@ -91,6 +80,16 @@ export default function Homepage() {
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
   };
+
+  useEffect(() => {
+    getTasks()
+      .then((loadedTasks) => {
+        setTasks(Array.isArray(loadedTasks) ? loadedTasks : []);
+      })
+      .catch((error) => {
+        console.log(error.message);
+      });
+  }, []);
 
   // JSX
   return (

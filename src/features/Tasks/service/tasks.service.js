@@ -20,21 +20,21 @@ export const getTasks = async () => {
   return handleResponse(response);
 };
 
-export const createTask = async (name) => {
+export const createTask = async (task) => {
   const response = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(task),
   });
 
   return handleResponse(response);
 };
 
-export const updateTask = async (id, name) => {
+export const updateTask = async (id, task) => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(task),
   });
 
   return handleResponse(response);

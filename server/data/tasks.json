@@ -1,0 +1,98 @@
+[
+  {
+    "id": "02e6aad4-a683-4384-9e16-f0b6b57ff1ff",
+    "taskNumber": "1776",
+    "title": "WipCu BOM/BOP aliases",
+    "link": "https://jira.scania.com/browse/PRINS-1776",
+    "release": "f1f7fa99-396f-430c-b505-92e11a6aa601",
+    "region": "SEU & SAS",
+    "status": "Not started",
+    "testStatus": "Not tested",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "000ae00c-ff67-4d3f-9127-80a54d2ee3b8",
+    "taskNumber": "1771",
+    "title": "Reprocess ERPBOM button",
+    "link": "https://jira.scania.com/browse/PRINS-1771",
+    "release": "f037d206-a2f2-40da-bb0c-3f659edb6713",
+    "region": "SEU & SAS",
+    "status": "Done",
+    "testStatus": "Passed",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "bb40c272-6eeb-4499-93fe-5452a83ac221",
+    "taskNumber": "1633",
+    "title": "Display All aliases for an object in BOM views on hover",
+    "link": "https://jira.scania.com/browse/PRINS-1633",
+    "release": "f1f7fa99-396f-430c-b505-92e11a6aa601",
+    "region": "SEU & SAS",
+    "status": "Not started",
+    "testStatus": "Not tested",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "230c1ff8-a56f-41e5-827e-7444b0eab3d8",
+    "taskNumber": "1632",
+    "title": "Display MAN part number aliases in BOM views",
+    "link": "https://jira.scania.com/browse/PRINS-1632",
+    "release": "f1f7fa99-396f-430c-b505-92e11a6aa601",
+    "region": "SEU & SAS",
+    "status": "Not started",
+    "testStatus": "Not tested",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "5917cc41-9386-419e-bfd9-3d82fb055c64",
+    "taskNumber": "1513",
+    "title": "UI: Extend manual close to SAS UI",
+    "link": "https://jira.scania.com/browse/PRINS-1513",
+    "release": "614f0323-c0c3-4645-a0ed-997059cce0d1",
+    "region": "SEU & SAS",
+    "status": "Done",
+    "testStatus": "Passed",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "eacff97a-0f21-4fd6-81dd-fe1d69bded6b",
+    "taskNumber": "1467",
+    "title": "Variant Code Descriptions",
+    "link": "https://jira.scania.com/browse/PRINS-1467",
+    "release": "6d0efce2-ce0b-47cb-afcb-44b51bfe3fbd",
+    "region": "SEU & SAS",
+    "status": "Done",
+    "testStatus": "Passed",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "d9090930-a36a-46f5-ae75-7ebd340decaf",
+    "taskNumber": "804",
+    "title": "UI: Tooltip on hover on all table headers",
+    "link": "https://jira.scania.com/browse/PRINS-804",
+    "release": "",
+    "region": "SEU & SAS",
+    "status": "Not started",
+    "testStatus": "Not tested",
+    "dateTested": "",
+    "comment": ""
+  },
+  {
+    "id": "11c920ab-af12-41b0-aeb0-3f741a001fd6",
+    "taskNumber": "1938",
+    "title": "UI: Improvements and fixes for Xbrand",
+    "link": "https://jira.scania.com/browse/PRINS-1938",
+    "release": "72bcb69e-a051-46dc-80cd-92f358f28681",
+    "region": "SEU & SAS",
+    "status": "Done",
+    "testStatus": "Passed",
+    "dateTested": "2026-06-11",
+    "comment": ""
+  }
+]
