@@ -31,11 +31,7 @@ import Chip from "@mui/material/Chip";
 import Link from "@mui/material/Link";
 import InputAdornment from "@mui/material/InputAdornment";
 import { getReleases } from "../../Releases/service/releases.service.js";
-import {
-  REGION,
-  TEST_STATUS,
-  TASK_STATUS,
-} from "../model/task.model.js";
+import { REGION, TEST_STATUS, TASK_STATUS } from "../model/task.model.js";
 import { createTask as createTaskModel } from "../model/task.model.js";
 import {
   createTask,
@@ -104,9 +100,10 @@ export default function TasksTable() {
     }
 
     try {
-      const savedTask = draftRowId === task.id
-        ? await createTask(task)
-        : await updateTask(task.id, task);
+      const savedTask =
+        draftRowId === task.id
+          ? await createTask(task)
+          : await updateTask(task.id, task);
 
       setTasks((prevTasks) =>
         prevTasks.map((currentTask) =>
@@ -295,7 +292,7 @@ export default function TasksTable() {
             <TextField
               className="tasks-search"
               size="small"
-              placeholder="Search tasks"
+              placeholder="Search..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               slotProps={{
@@ -321,11 +318,6 @@ export default function TasksTable() {
             >
               Add Row
             </Button>
-          </div>
-
-          <div className="tasks-total">
-            <span>Total tasks</span>
-            <strong>{tasks.length}</strong>
           </div>
 
           <TableContainer className="tasks-table-scroll">
@@ -599,6 +591,11 @@ export default function TasksTable() {
               </TableBody>
             </Table>
           </TableContainer>
+
+          <div className="tasks-total">
+            <span>Total tasks</span>
+            <strong>{tasks.length}</strong>
+          </div>
         </Paper>
       </section>
 

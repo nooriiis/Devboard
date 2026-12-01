@@ -5,6 +5,7 @@ import { Route, Routes } from "react-router-dom";
 import Releases from "./features/Releases/components/Releases.jsx";
 import Homepage from "./features/Home/Homepage.jsx";
 import TasksTable from "./features/Tasks/components/TasksTable.jsx";
+import { useState } from "react";
 
 const darkPalette = {
   mode: "dark",
@@ -37,6 +38,31 @@ const darkPalette = {
 
 const lightPalette = {
   mode: "light",
+  background: {
+    default: "#F5F7FA",
+    paper: "#FFFFFF",
+  },
+  primary: {
+    main: "#3B82F6",
+  },
+  secondary: {
+    main: "#2563EB",
+  },
+  success: {
+    main: "#16A34A",
+  },
+  warning: {
+    main: "#CA8A04",
+  },
+  error: {
+    main: "#DC2626",
+  },
+  text: {
+    primary: "#111827",
+    secondary: "#64748B",
+    disabled: "#94A3B8",
+  },
+  divider: "rgba(15, 23, 42, 0.12)",
 };
 
 const darkTheme = createTheme({
@@ -138,11 +164,91 @@ const darkTheme = createTheme({
   },
 });
 
+const lightTheme = createTheme({
+  palette: lightPalette,
+
+  typography: {
+    fontFamily: `"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`,
+    h1: { fontWeight: 400, letterSpacing: "-0.02em" },
+    h2: { fontWeight: 300, letterSpacing: "-0.02em" },
+    h4: { fontWeight: 300, letterSpacing: "-0.02em" },
+    h6: { fontWeight: 300, letterSpacing: "0.02em" },
+    body1: { fontSize: "0.95rem" },
+    body2: { fontSize: "0.85rem" },
+    button: { textTransform: "none", fontWeight: 700 },
+  },
+
+  shape: {
+    borderRadius: 14,
+  },
+
+  components: {
+    MuiPaper: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          backgroundImage: "none",
+          border: `1px solid ${theme.palette.divider}`,
+        }),
+      },
+    },
+
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 10,
+          paddingInline: 18,
+        },
+        containedPrimary: {
+          boxShadow: "0 8px 20px rgba(59, 130, 246, 0.18)",
+        },
+      },
+    },
+
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#EEF2F7",
+        },
+      },
+    },
+
+    MuiTableCell: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderColor: theme.palette.divider,
+        }),
+        head: ({ theme }) => ({
+          color: theme.palette.text.secondary,
+          fontWeight: 700,
+          fontSize: "0.8rem",
+        }),
+        body: ({ theme }) => ({
+          color: theme.palette.text.primary,
+          fontSize: "0.85rem",
+        }),
+      },
+    },
+
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root": {
+            borderRadius: 10,
+            backgroundColor: "#FFFFFF",
+          },
+        },
+      },
+    },
+  },
+});
+
 export default function App() {
+  const [darkMode, setDarkMode] = useState(true);
+
   return (
-    <ThemeProvider theme={darkTheme}>
+    <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
       <div className="App">
-        <Header />
+        <Header darkMode={darkMode} setDarkMode={setDarkMode} />
         <Routes>
           <Route path="/" element={<Homepage />} />
           <Route path="/tasks" element={<TasksTable />} />

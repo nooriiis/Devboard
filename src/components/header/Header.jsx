@@ -8,11 +8,8 @@ import Link from "@mui/material/Link";
 import Logo from "../../assets/devboard_icon.png";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
-import { useState } from "react";
 
-export default function Header() {
-  const [darkMode, setDarkMode] = useState(true);
-
+export default function Header({ darkMode, setDarkMode }) {
   // JSX
   return (
     <AppBar position="static" component="header" className="header">

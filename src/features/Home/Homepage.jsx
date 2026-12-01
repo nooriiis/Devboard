@@ -13,6 +13,7 @@ import Tab from "@mui/material/Tab";
 import { useEffect, useState } from "react";
 import { getTasks } from "../Tasks/service/tasks.service.js";
 
+// A method
 const getPercentText = (count, total, label) => {
   if (total === 0) {
     return `0% ${label}`;
@@ -22,7 +23,9 @@ const getPercentText = (count, total, label) => {
 };
 
 export default function Homepage() {
-  const [tasks, setTasks] = useState([]);
+  // In React, this creates state called tasks, initially an empty array, and a function setTasks to update it:
+  const [tasks, setTasks] = useState([]); // In Angular -> tasks: Task[] = [];
+  // These values does not need a state, because when tasks changes they change.
   const totalTasks = tasks.length;
   const notStartedTasks = tasks.filter(
     (task) => task.status === TASK_STATUS.NOT_STARTED,
