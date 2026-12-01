@@ -11,6 +11,16 @@ DevBoard is a lightweight dashboard for tracking project tasks, releases, and te
 - Switch between light and dark themes.
 - Store data locally in JSON files through a small Express API.
 
+## Screenshots
+
+### Light mode
+
+![DevBoard dashboard in light mode](docs/screenshots/lightmode_1.png)
+
+### Dark mode
+
+![DevBoard dashboard in dark mode](docs/screenshots/darkmode_1.png)
+
 ## Tech stack
 
 - React
