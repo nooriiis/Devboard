@@ -1,16 +1,46 @@
-# React + Vite
+# DevBoard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+DevBoard is a lightweight dashboard for tracking project tasks, releases, and test progress. Add and update work items, connect them to releases, and quickly see what is complete, in progress, or needs attention.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Dashboard cards summarize task and test status.
+- Create, edit, delete, search, and sort tasks.
+- Track task links, release, region, work status, test status, test date, and comments.
+- Create, edit, and delete releases, with task counts for each release.
+- Switch between light and dark themes.
+- Store data locally in JSON files through a small Express API.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- Vite
+- Material UI
+- Sass
+- Node.js and Express
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the API and frontend together:
+
+```bash
+npm run serve
+```
+
+Open the local URL printed by Vite, usually [http://localhost:5173](http://localhost:5173).
+
+The API runs at `http://localhost:4000`. The frontend expects it there for task and release data.
+
+## Data storage
+
+The API reads and writes task and release data in `server/data/tasks.json` and `server/data/releases.json`. Changes made in the app are saved to these files. Back them up if you want to preserve your local data when resetting or replacing the sample data.
+
+## License
+
+No license has been specified yet.
