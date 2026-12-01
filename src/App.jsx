@@ -1,6 +1,6 @@
 import "./App.scss";
 import Header from "./components/header/Header";
-import { createTheme, ThemeProvider } from "@mui/material";
+import { createTheme, GlobalStyles, ThemeProvider } from "@mui/material";
 import { Route, Routes } from "react-router-dom";
 import Releases from "./features/Releases/components/Releases.jsx";
 import Homepage from "./features/Home/Homepage.jsx";
@@ -39,11 +39,11 @@ const darkPalette = {
 const lightPalette = {
   mode: "light",
   background: {
-    default: "#F5F7FA",
+    default: "#F3F6FB",
     paper: "#FFFFFF",
   },
   primary: {
-    main: "#3B82F6",
+    main: "#1677FF",
   },
   secondary: {
     main: "#2563EB",
@@ -52,17 +52,17 @@ const lightPalette = {
     main: "#16A34A",
   },
   warning: {
-    main: "#CA8A04",
+    main: "#D99000",
   },
   error: {
     main: "#DC2626",
   },
   text: {
-    primary: "#111827",
+    primary: "#1E293B",
     secondary: "#64748B",
     disabled: "#94A3B8",
   },
-  divider: "rgba(15, 23, 42, 0.12)",
+  divider: "#DCE4EF",
 };
 
 const darkTheme = createTheme({
@@ -128,9 +128,9 @@ const darkTheme = createTheme({
 
     MuiTableHead: {
       styleOverrides: {
-        root: {
-          backgroundColor: "#1d2128",
-        },
+        root: ({ theme }) => ({
+          backgroundColor: theme.palette.background.paper,
+        }),
       },
     },
 
@@ -145,7 +145,7 @@ const darkTheme = createTheme({
           fontSize: "0.8rem",
         },
         body: {
-          color: "#F3F4F6",
+          color: darkPalette.text.primary,
           fontSize: "0.85rem",
         },
       },
@@ -156,7 +156,7 @@ const darkTheme = createTheme({
         root: {
           "& .MuiOutlinedInput-root": {
             borderRadius: 10,
-            backgroundColor: "rgba(15, 17, 23, 0.65)",
+            backgroundColor: darkPalette.background.default,
           },
         },
       },
@@ -171,8 +171,8 @@ const lightTheme = createTheme({
     fontFamily: `"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`,
     h1: { fontWeight: 400, letterSpacing: "-0.02em" },
     h2: { fontWeight: 300, letterSpacing: "-0.02em" },
-    h4: { fontWeight: 300, letterSpacing: "-0.02em" },
-    h6: { fontWeight: 300, letterSpacing: "0.02em" },
+    h4: { fontWeight: 700, letterSpacing: "-0.02em" },
+    h6: { fontWeight: 700, letterSpacing: "0.02em" },
     body1: { fontSize: "0.95rem" },
     body2: { fontSize: "0.85rem" },
     button: { textTransform: "none", fontWeight: 700 },
@@ -183,12 +183,57 @@ const lightTheme = createTheme({
   },
 
   components: {
+    MuiAppBar: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          backgroundColor: theme.palette.background.paper,
+          color: theme.palette.text.primary,
+          boxShadow: "0 1px 0 #DCE4EF",
+          "& .MuiLink-root": {
+            color: theme.palette.text.primary,
+          },
+          "& .MuiDivider-root": {
+            borderColor: theme.palette.divider,
+          },
+        }),
+        colorPrimary: ({ theme }) => ({
+          backgroundColor: theme.palette.background.paper,
+          color: theme.palette.text.primary,
+        }),
+      },
+    },
+
     MuiPaper: {
       styleOverrides: {
         root: ({ theme }) => ({
           backgroundImage: "none",
+          backgroundColor: theme.palette.background.paper,
           border: `1px solid ${theme.palette.divider}`,
         }),
+        elevation1: {
+          boxShadow: "none",
+        },
+      },
+    },
+
+    MuiChip: {
+      styleOverrides: {
+        colorSuccess: {
+          backgroundColor: "#DCFCE7",
+          color: "#15803D",
+        },
+        colorWarning: {
+          backgroundColor: "#FEF3C7",
+          color: "#A16207",
+        },
+        colorError: {
+          backgroundColor: "#FEE2E2",
+          color: "#B91C1C",
+        },
+        colorPrimary: {
+          backgroundColor: "#DBEAFE",
+          color: "#1D4ED8",
+        },
       },
     },
 
@@ -207,7 +252,7 @@ const lightTheme = createTheme({
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: "#EEF2F7",
+          backgroundColor: "#EDF3FA",
         },
       },
     },
@@ -234,7 +279,7 @@ const lightTheme = createTheme({
         root: {
           "& .MuiOutlinedInput-root": {
             borderRadius: 10,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: lightPalette.background.default,
           },
         },
       },
@@ -247,6 +292,23 @@ export default function App() {
 
   return (
     <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
+      <GlobalStyles
+        styles={(theme) => ({
+          ".App": {
+            "--color-background": theme.palette.background.default,
+            "--color-surface": theme.palette.background.paper,
+            "--color-text-primary": theme.palette.text.primary,
+            "--color-text-secondary": theme.palette.text.secondary,
+            "--color-text-disabled": theme.palette.text.disabled,
+            "--color-border": theme.palette.divider,
+            "--color-accent": theme.palette.primary.main,
+            "--color-accent-blue": theme.palette.secondary.main,
+            "--color-success": theme.palette.success.main,
+            "--color-warning": theme.palette.warning.main,
+            "--color-error": theme.palette.error.main,
+          },
+        })}
+      />
       <div className="App">
         <Header darkMode={darkMode} setDarkMode={setDarkMode} />
         <Routes>

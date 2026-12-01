@@ -15,7 +15,7 @@ export default function Header({ darkMode, setDarkMode }) {
     <AppBar position="static" component="header" className="header">
       <Toolbar className="header-toolbar">
         <section className="title">
-          <img src={Logo} alt="Devboard" />
+          <img className="header-logo" src={Logo} alt="Devboard" />
           <Typography
             variant="h6"
             sx={{
