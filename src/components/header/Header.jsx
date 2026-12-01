@@ -17,6 +17,7 @@ export default function Header({ darkMode, setDarkMode }) {
         <section className="title">
           <img className="header-logo" src={Logo} alt="Devboard" />
           <Typography
+            className="header-brand"
             variant="h6"
             sx={{
               cursor: "pointer",

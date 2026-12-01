@@ -192,6 +192,10 @@ const lightTheme = createTheme({
           "& .MuiLink-root": {
             color: theme.palette.text.primary,
           },
+          "& .header-brand": {
+            fontWeight: 600,
+            letterSpacing: "-0.02em",
+          },
           "& .MuiDivider-root": {
             borderColor: theme.palette.divider,
           },
@@ -288,7 +292,7 @@ const lightTheme = createTheme({
 });
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
 
   return (
     <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
