@@ -39,7 +39,7 @@ const darkPalette = {
 const lightPalette = {
   mode: "light",
   background: {
-    default: "#F3F6FB",
+    default: "#F6F7F9",
     paper: "#FFFFFF",
   },
   primary: {
