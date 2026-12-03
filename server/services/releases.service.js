@@ -1,55 +1,34 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import * as releasesRepository from "../repositories/releases.repository.js";
 
-// Storage paths
-const releasesFile = new URL("../data/releases.json", import.meta.url);
-const releasesDirectory = new URL("../data/", import.meta.url);
-
-// Create an error that the shared error handler can turn into an HTTP response.
 const createError = (statusCode, message) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
 };
 
-// Read the saved releases list.
-const readReleases = async () => {
-  try {
-    const data = await readFile(releasesFile, "utf8");
-    const releases = JSON.parse(data);
+const getReleaseName = (releaseData) => String(releaseData?.name ?? "").trim();
 
-    return Array.isArray(releases) ? releases : [];
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return [];
-    }
+const isValidId = (id) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
-    throw error;
+const throwIfDuplicateName = async (name, excludedId = null) => {
+  const existingRelease = await releasesRepository.findByName(name, excludedId);
+
+  if (existingRelease) {
+    throw createError(409, "Release name already exists.");
   }
 };
 
-// Save the releases list.
-const saveReleases = async (releases) => {
-  await mkdir(releasesDirectory, { recursive: true });
-  await writeFile(
-    releasesFile,
-    `${JSON.stringify(releases, null, 2)}\n`,
-    "utf8",
-  );
+const handleDatabaseError = (error) => {
+  if (error.code === "23505") {
+    throw createError(409, "Release name already exists.");
+  }
+
+  throw error;
 };
 
-// Validation helpers used by create and update operations.
-const getReleaseName = (releaseData) => String(releaseData?.name ?? "").trim();
-
-const hasDuplicateName = (releases, name, ignoredId = null) =>
-  releases.some(
-    (release) =>
-      release.id !== ignoredId &&
-      String(release.name).toLowerCase() === name.toLowerCase(),
-  );
-
 // GET
-export const getAllReleases = async () => readReleases();
+export const getAllReleases = async () => releasesRepository.findAll();
 
 // POST
 export const createRelease = async (releaseData) => {
@@ -59,23 +38,13 @@ export const createRelease = async (releaseData) => {
     throw createError(400, "Release name is required.");
   }
 
-  const releases = await readReleases();
+  await throwIfDuplicateName(releaseName);
 
-  if (hasDuplicateName(releases, releaseName)) {
-    throw createError(409, "Release name already exists.");
+  try {
+    return await releasesRepository.create(releaseName);
+  } catch (error) {
+    handleDatabaseError(error);
   }
-
-  const release = {
-    ...releaseData,
-    id: randomUUID(),
-    name: releaseName,
-    createdAt: new Date().toISOString(),
-  };
-
-  releases.unshift(release);
-  await saveReleases(releases);
-
-  return release;
 };
 
 // PUT
@@ -86,35 +55,34 @@ export const updateRelease = async (id, releaseData) => {
     throw createError(400, "Release name is required.");
   }
 
-  const releases = await readReleases();
-  const releaseIndex = releases.findIndex((release) => release.id === id);
-
-  if (releaseIndex === -1) {
+  if (!isValidId(id)) {
     throw createError(404, "Release not found.");
   }
 
-  if (hasDuplicateName(releases, releaseName, id)) {
-    throw createError(409, "Release already exists.");
+  await throwIfDuplicateName(releaseName, id);
+
+  try {
+    const updatedRelease = await releasesRepository.update(id, releaseName);
+
+    if (!updatedRelease) {
+      throw createError(404, "Release not found.");
+    }
+
+    return updatedRelease;
+  } catch (error) {
+    handleDatabaseError(error);
   }
-
-  releases[releaseIndex] = {
-    ...releases[releaseIndex],
-    name: releaseName,
-  };
-  await saveReleases(releases);
-
-  return releases[releaseIndex];
 };
 
 // DELETE
 export const deleteRelease = async (id) => {
-  const releases = await readReleases();
-  const releaseIndex = releases.findIndex((release) => release.id === id);
-
-  if (releaseIndex === -1) {
+  if (!isValidId(id)) {
     throw createError(404, "Release not found.");
   }
 
-  releases.splice(releaseIndex, 1);
-  await saveReleases(releases);
+  const wasDeleted = await releasesRepository.deleteById(id);
+
+  if (!wasDeleted) {
+    throw createError(404, "Release not found.");
+  }
 };

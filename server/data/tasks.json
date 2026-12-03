@@ -76,7 +76,7 @@
     "taskNumber": "804",
     "title": "UI: Tooltip on hover on all table headers",
     "link": "https://jira.scania.com/browse/PRINS-804",
-    "release": "",
+    "release": "72bcb69e-a051-46dc-80cd-92f358f28681",
     "region": "SEU & SAS",
     "status": "Not started",
     "testStatus": "Not tested",

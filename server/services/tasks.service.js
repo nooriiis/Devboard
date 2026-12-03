@@ -1,52 +1,68 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import * as tasksRepository from "../repositories/tasks.repository.js";
 
-// Storage paths
-const tasksFile = new URL("../data/tasks.json", import.meta.url);
-const tasksDirectory = new URL("../data/", import.meta.url);
-
-// Create an error that the shared error handler can turn into an HTTP response.
 const createError = (statusCode, message) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
 };
 
-// Read the saved task list.
-const readTasks = async () => {
-  try {
-    const data = await readFile(tasksFile, "utf8");
-    const tasks = JSON.parse(data);
-
-    return Array.isArray(tasks) ? tasks : [];
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return [];
-    }
-
-    throw error;
-  }
-};
-
-// Save the tasks list.
-const saveTasks = async (tasks) => {
-  await mkdir(tasksDirectory, { recursive: true });
-  await writeFile(tasksFile, `${JSON.stringify(tasks, null, 2)}\n`, "utf8");
-};
-
-// Validation helpers used by create and update operations.
+// Validation helpers
 const getTaskNumber = (taskData) =>
   String(taskData?.taskNumber ?? "").trim();
 
-const hasDuplicateTaskNumber = (tasks, taskNumber, ignoredId = null) =>
-  tasks.some(
-    (task) =>
-      task.id !== ignoredId &&
-      String(task.taskNumber).toLowerCase() === taskNumber.toLowerCase(),
+const isValidId = (id) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+const getTaskForDatabase = (taskData, taskNumber) => {
+  const release = String(taskData?.release ?? "").trim();
+  const dateTested = String(taskData?.dateTested ?? "").trim();
+
+  if (release && !isValidId(release)) {
+    throw createError(400, "Release is invalid.");
+  }
+
+  return {
+    taskNumber,
+    title: String(taskData?.title ?? ""),
+    link: String(taskData?.link ?? ""),
+    releaseId: release || null,
+    region: String(taskData?.region ?? ""),
+    status: String(taskData?.status ?? "Not started"),
+    testStatus: String(taskData?.testStatus ?? "Not tested"),
+    dateTested: dateTested || null,
+    comment: String(taskData?.comment ?? ""),
+  };
+};
+
+const throwIfDuplicateTaskNumber = async (taskNumber, excludedId = null) => {
+  const existingTask = await tasksRepository.findByTaskNumber(
+    taskNumber,
+    excludedId,
   );
 
+  if (existingTask) {
+    throw createError(409, "Task already exists.");
+  }
+};
+
+const handleDatabaseError = (error) => {
+  if (error.code === "23505") {
+    throw createError(409, "Task already exists.");
+  }
+
+  if (error.code === "23503") {
+    throw createError(400, "Selected release does not exist.");
+  }
+
+  if (error.code === "23514" || error.code === "22P02" || error.code === "22007") {
+    throw createError(400, "Task contains an invalid value.");
+  }
+
+  throw error;
+};
+
 // GET
-export const getAllTasks = async () => readTasks();
+export const getAllTasks = async () => tasksRepository.findAll();
 
 // POST
 export const createTask = async (taskData) => {
@@ -56,22 +72,14 @@ export const createTask = async (taskData) => {
     throw createError(400, "Task number is required.");
   }
 
-  const tasks = await readTasks();
+  await throwIfDuplicateTaskNumber(taskNumber);
+  const task = getTaskForDatabase(taskData, taskNumber);
 
-  if (hasDuplicateTaskNumber(tasks, taskNumber)) {
-    throw createError(409, "Task already exists.");
+  try {
+    return await tasksRepository.create(task);
+  } catch (error) {
+    handleDatabaseError(error);
   }
-
-  const task = {
-    ...taskData,
-    id: randomUUID(),
-    taskNumber,
-  };
-
-  tasks.unshift(task);
-  await saveTasks(tasks);
-
-  return task;
 };
 
 // PUT
@@ -82,39 +90,41 @@ export const updateTask = async (id, taskData) => {
     throw createError(400, "Task number is required.");
   }
 
-  const tasks = await readTasks();
-  const taskIndex = tasks.findIndex((task) => task.id === id);
-
-  if (taskIndex === -1) {
+  if (!isValidId(id)) {
     throw createError(404, "Task not found.");
   }
 
-  if (hasDuplicateTaskNumber(tasks, taskNumber, id)) {
-    throw createError(409, "Task already exists.");
+  const existingTask = await tasksRepository.findById(id);
+
+  if (!existingTask) {
+    throw createError(404, "Task not found.");
   }
 
-  const updatedTask = {
-    ...tasks[taskIndex],
-    ...taskData,
-    id: tasks[taskIndex].id,
-    taskNumber,
-  };
+  await throwIfDuplicateTaskNumber(taskNumber, id);
+  const task = getTaskForDatabase({ ...existingTask, ...taskData }, taskNumber);
 
-  tasks[taskIndex] = updatedTask;
-  await saveTasks(tasks);
+  try {
+    const updatedTask = await tasksRepository.update(id, task);
 
-  return updatedTask;
+    if (!updatedTask) {
+      throw createError(404, "Task not found.");
+    }
+
+    return updatedTask;
+  } catch (error) {
+    handleDatabaseError(error);
+  }
 };
 
 // DELETE
 export const deleteTask = async (id) => {
-  const tasks = await readTasks();
-  const taskIndex = tasks.findIndex((task) => task.id === id);
-
-  if (taskIndex === -1) {
+  if (!isValidId(id)) {
     throw createError(404, "Task not found.");
   }
 
-  tasks.splice(taskIndex, 1);
-  await saveTasks(tasks);
+  const wasDeleted = await tasksRepository.deleteById(id);
+
+  if (!wasDeleted) {
+    throw createError(404, "Task not found.");
+  }
 };
