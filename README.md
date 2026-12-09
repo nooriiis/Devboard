@@ -9,7 +9,7 @@ DevBoard is a lightweight dashboard for tracking project tasks, releases, and te
 - Track task links, release, region, work status, test status, test date, and comments.
 - Create, edit, and delete releases, with task counts for each release.
 - Switch between light and dark themes.
-- Store data locally in JSON files through a small Express API.
+- Store tasks and releases in PostgreSQL through an Express API.
 
 ## Screenshots
 
@@ -28,6 +28,7 @@ DevBoard is a lightweight dashboard for tracking project tasks, releases, and te
 - Material UI
 - Sass
 - Node.js and Express
+- PostgreSQL
 
 ## Getting started
 
@@ -35,6 +36,14 @@ Install dependencies:
 
 ```bash
 npm install
+```
+
+Create `.env` from `.env.example` and enter your local PostgreSQL password. Keep `.env` private; it is ignored by Git.
+
+Run the database migrations:
+
+```bash
+npm run db:migrate
 ```
 
 Start the API and frontend together:
@@ -49,7 +58,7 @@ The API runs at `http://localhost:4000`. The frontend expects it there for task 
 
 ## Data storage
 
-The API reads and writes task and release data in `server/data/tasks.json` and `server/data/releases.json`. Changes made in the app are saved to these files. Back them up if you want to preserve your local data when resetting or replacing the sample data.
+The API reads and writes task and release data in PostgreSQL. Local connection settings are read from `.env`; keep that file private and out of Git. Schema changes are stored in `server/migrations` and recorded in the `schema_migrations` database table. Run `npm run db:migrate` after pulling changes that add a migration.
 
 ## License
 

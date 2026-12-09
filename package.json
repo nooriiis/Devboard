@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "server": "node --env-file=.env server/server.js",
+    "db:migrate": "node --env-file=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir server/migrations",
     "serve": "start \"devboard-api\" cmd /k \"npm run server\" && npm run dev",
     "build": "vite build",
     "lint": "eslint .",
@@ -34,6 +35,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "node-pg-migrate": "^9.0.1",
     "prettier": "^3.8.4",
     "vite": "^8.0.12"
   }

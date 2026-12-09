@@ -1,3 +1,3 @@
 import pg from "pg";
 
-export const pool = new pg.Pool(undefined);
+export const pool = new pg.Pool();
