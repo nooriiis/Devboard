@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:4000/releases";
+const API_URL = "/api/releases";
 
 const handleResponse = async (response) => {
   if (response.status === 204) {

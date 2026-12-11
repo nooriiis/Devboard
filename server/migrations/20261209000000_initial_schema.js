@@ -29,8 +29,6 @@ export const up = (pgm) => {
 
     CREATE INDEX IF NOT EXISTS tasks_release_id_idx
       ON tasks (release_id);
-
-    DROP TABLE IF EXISTS schema_migrations;
   `);
 };
 
