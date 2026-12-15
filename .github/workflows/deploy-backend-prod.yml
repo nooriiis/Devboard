@@ -1,0 +1,69 @@
+name: Deploy backend to production
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'server/**'
+      - 'infra/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-backend-prod.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: devboard-backend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    environment: backend-prod
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: eu-north-1
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/package-lock.json
+      - name: Install dependencies and test CDK
+        run: |
+          npm ci
+          npm ci --prefix infra
+          npm --prefix infra test -- --runInBand
+
+      - name: Sign in to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_BACKEND_DEPLOY_ROLE_ARN }}
+
+      - name: Deploy InfraStack
+        working-directory: infra
+        run: npx cdk deploy InfraStack --ci --require-approval never
+
+      - name: Apply pending migrations
+        run: |
+          outputs=$(aws cloudformation describe-stacks --stack-name InfraStack --query 'Stacks[0].Outputs' --output json)
+          migration=$(jq -er '.[] | select(.OutputKey == "DatabaseMigrationFunctionName") | .OutputValue' <<< "$outputs")
+          result="$RUNNER_TEMP/devboard-migration-result.json"
+          function_error=$(aws lambda invoke --function-name "$migration" --cli-read-timeout 130 \
+            --query 'FunctionError' --output text "$result")
+          if [[ "$function_error" != None ]]; then
+            echo 'Migration failed. Check the migration Lambda logs in CloudWatch.' >&2
+            exit 1
+          fi
+          jq -e '.applied | type == "array"' "$result" > /dev/null
+          jq '{applied}' "$result"
