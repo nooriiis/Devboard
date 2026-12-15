@@ -1,47 +1,41 @@
 .homepage {
-    padding: 20px 60px;
+    padding: 16px clamp(16px, 3vw, 40px);
 }
 
 .homepage-intro {
-    margin-bottom: 28px;
+    margin-bottom: 16px;
 }
 
 .cards {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: stretch;
-    gap: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 12px;
 }
 
 .card-body {
-    width: 341px;
-    height: 80px;
+    min-width: 0;
+    min-height: 64px;
 }
 
 .card {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
-    gap: 18px;
+    gap: 10px;
     height: 100%;
 }
 
 .card-icon {
-    section {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 80px;
-        height: 80px;
-        border-radius: 10px 0 0 10px;
-        background-color: color-mix(
-                in srgb,
-                var(--card-color) 28%,
-                transparent
-        );
-    }
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    flex: 0 0 48px;
+    border-radius: 10px 0 0 10px;
+    background-color: color-mix(in srgb, var(--card-color) 28%, transparent);
+}
+
+.card-text {
+    min-width: 0;
+    padding: 6px 8px 6px 0;
 }
 
 .card-primary {
@@ -69,6 +63,16 @@
 }
 
 .tabs-body {
-    margin-top:20px;
+    margin-top: 12px;
+    min-width: 0;
 }
 
+.tabs .MuiTabs-root,
+.tabs .MuiTab-root {
+    min-height: 42px;
+}
+
+.tabs .MuiTab-root {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+}

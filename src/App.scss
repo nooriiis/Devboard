@@ -1,0 +1,28 @@
+.workspace-table-scroll {
+    max-height: clamp(14rem, 58dvh, 27rem);
+    overflow: auto;
+
+    @media (min-width: 1024px) {
+        max-height: max(14rem, calc(100dvh - 24rem));
+    }
+
+    .MuiTableCell-root {
+        box-sizing: border-box;
+        height: 52px;
+        padding: 9px 10px;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+    }
+
+    .MuiTableCell-stickyHeader {
+        background-color: var(--color-surface);
+    }
+
+    .MuiTableCell-root:last-child {
+        white-space: nowrap;
+    }
+
+    .MuiIconButton-root {
+        padding: 4px;
+    }
+}

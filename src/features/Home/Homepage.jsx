@@ -46,35 +46,35 @@ export default function Homepage() {
       value: totalTasks,
       text: "All tasks in your list",
       colorClass: "card-primary",
-      icon: <AssignmentOutlinedIcon color="primary" fontSize="large" />,
+      icon: <AssignmentOutlinedIcon color="primary" fontSize="small" />,
     },
     {
       title: "Not Started",
       value: notStartedTasks,
       text: getPercentText(notStartedTasks, totalTasks, "not started"),
       colorClass: "card-disabled",
-      icon: <AssignmentOutlinedIcon color="disabled" fontSize="large" />,
+      icon: <AssignmentOutlinedIcon color="disabled" fontSize="small" />,
     },
     {
       title: "Done",
       value: doneTasks,
       text: getPercentText(doneTasks, totalTasks, "completed"),
       colorClass: "card-success",
-      icon: <CheckCircleOutlineOutlinedIcon color="success" fontSize="large" />,
+      icon: <CheckCircleOutlineOutlinedIcon color="success" fontSize="small" />,
     },
     {
       title: "In Progress",
       value: inProgressTasks,
       text: getPercentText(inProgressTasks, totalTasks, "in progress"),
       colorClass: "card-warning",
-      icon: <AccessTimeOutlinedIcon color="warning" fontSize="large" />,
+      icon: <AccessTimeOutlinedIcon color="warning" fontSize="small" />,
     },
     {
       title: "Failed",
       value: failedTasks,
       text: getPercentText(failedTasks, totalTasks, "failed tests"),
       colorClass: "card-error",
-      icon: <CancelOutlinedIcon color="error" fontSize="large" />,
+      icon: <CancelOutlinedIcon color="error" fontSize="small" />,
     },
   ];
 
@@ -98,10 +98,19 @@ export default function Homepage() {
   return (
     <main className="homepage">
       <section className="homepage-intro">
-        <Typography variant="h4" color="text.primary">
+        <Typography
+          component="h1"
+          variant="h5"
+          color="text.primary"
+          sx={{ fontSize: "1.875rem" }}
+        >
           Workspace
         </Typography>
-        <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
+        <Typography
+          variant="body1"
+          color="text.secondary"
+          sx={{ fontSize: "1rem" }}
+        >
           Tasks, releases and testing progress.
         </Typography>
       </section>
@@ -110,17 +119,15 @@ export default function Homepage() {
         {cards.map((card) => (
           <Paper className={`card-body ${card.colorClass}`} key={card.title}>
             <div className="card">
-              <div className="card-icon">
-                <section>{card.icon}</section>
-              </div>
+              <div className="card-icon">{card.icon}</div>
               <div className="card-text">
                 <Typography variant="body1" color="text.primary">
                   {card.title}
                 </Typography>
-                <Typography variant="h5" color="text.primary">
+                <Typography variant="h6" color="text.primary">
                   {card.value}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography component="body2" color="text.secondary">
                   {card.text}
                 </Typography>
               </div>

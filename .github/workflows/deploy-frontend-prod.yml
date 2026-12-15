@@ -1,0 +1,66 @@
+name: Deploy frontend to production
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-frontend-prod.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: devboard-frontend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    environment: frontend-prod
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: eu-north-1
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build React
+        run: |
+          npm ci
+          npx vite build --outDir .tmp/frontend-build
+          test -f .tmp/frontend-build/index.html
+
+      - name: Sign in to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_FRONTEND_DEPLOY_ROLE_ARN }}
+
+      - name: Upload the build and refresh CloudFront
+        run: |
+          outputs=$(aws cloudformation describe-stacks --stack-name InfraStack --query 'Stacks[0].Outputs' --output json)
+          bucket=$(jq -er '.[] | select(.OutputKey == "FrontendBucketName") | .OutputValue' <<< "$outputs")
+          url=$(jq -er '.[] | select(.OutputKey == "FrontendUrl") | .OutputValue' <<< "$outputs")
+          distribution=$(aws cloudformation describe-stack-resource --stack-name InfraStack \
+            --logical-resource-id FrontendDistributionE6EAF405 \
+            --query 'StackResourceDetail.PhysicalResourceId' --output text)
+          test -n "$distribution" && test "$distribution" != None
+          aws s3 sync .tmp/frontend-build/assets/ "s3://$bucket/assets/"
+          aws s3 sync .tmp/frontend-build/ "s3://$bucket/" --exclude 'assets/*'
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$distribution" \
+            --paths '/' '/index.html' --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$distribution" --id "$invalidation"
+          curl --fail --silent --show-error --max-time 15 "$url/" --output /dev/null
