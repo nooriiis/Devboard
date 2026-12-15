@@ -191,8 +191,8 @@ export default function Releases() {
           </div>
         ) : null}
 
-        <TableContainer className="releases-table-scroll">
-          <Table>
+        <TableContainer className="workspace-table-scroll">
+          <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell>Release Name</TableCell>

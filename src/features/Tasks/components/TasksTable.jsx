@@ -311,6 +311,7 @@ export default function TasksTable() {
 
             <Button
               variant="contained"
+              size="small"
               startIcon={<AddIcon />}
               onClick={handleAddRow}
               disabled={editingRowId !== null}
@@ -320,8 +321,8 @@ export default function TasksTable() {
             </Button>
           </div>
 
-          <TableContainer className="tasks-table-scroll">
-            <Table>
+          <TableContainer className="workspace-table-scroll">
+            <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
                   <TableCell>
@@ -486,7 +487,6 @@ export default function TasksTable() {
                           color={getStatusColor(task.status)}
                           sx={{
                             fontWeight: 600,
-                            minWidth: 110,
                           }}
                         />
                       )}
@@ -515,7 +515,6 @@ export default function TasksTable() {
                           color={getTestStatusColor(task.testStatus)}
                           sx={{
                             fontWeight: 600,
-                            minWidth: 110,
                           }}
                         />
                       )}

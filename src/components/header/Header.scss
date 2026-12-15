@@ -1,12 +1,16 @@
+.header .header-toolbar {
+    min-height: 48px;
+}
+
 .title {
     display: flex;
     flex-direction: row;
-    gap: 12px;
+    gap: 8px;
     align-items: center;
 
     .header-logo {
-        width: 36px;
-        height: 36px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         box-shadow: 0 0 0 1px var(--color-border);
     }

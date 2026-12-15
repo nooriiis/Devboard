@@ -22,7 +22,7 @@ export default function Header({ darkMode, setDarkMode }) {
             sx={{
               cursor: "pointer",
               fontWeight: 400,
-              fontSize: 18,
+              fontSize: 16,
             }}
           >
             <Link component={RouterLink} to="/" underline="none">
@@ -36,13 +36,13 @@ export default function Header({ darkMode, setDarkMode }) {
         <div className="theme-icon">
           {darkMode ? (
             <LightModeOutlinedIcon
-              fontSize="medium"
+              fontSize="small"
               sx={{ cursor: "pointer" }}
               onClick={() => setDarkMode(false)}
             />
           ) : (
             <DarkModeOutlinedIcon
-              fontSize="medium"
+              fontSize="small"
               sx={{ cursor: "pointer" }}
               onClick={() => setDarkMode(true)}
             />

@@ -5,7 +5,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:4000',
+      '/api/': {
+        target: 'http://localhost:4000',
+        rewrite: (path) => path.slice(4),
+      },
     },
   },
 })

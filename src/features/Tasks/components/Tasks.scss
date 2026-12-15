@@ -7,8 +7,8 @@
 }
 
 .tasks-panel {
-  margin-bottom: 28px;
-  padding: 28px;
+  margin-bottom: 16px;
+  padding: 16px;
   border-radius: 12px;
 }
 
@@ -16,12 +16,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .tasks-search {
-  width: 320px;
+  width: 280px;
 }
 
 .tasks-total {
@@ -34,23 +34,6 @@
 
 .tasks-total strong {
   color: var(--color-text-primary);
-}
-
-.tasks-table-scroll {
-  max-height: calc(56px * 10);
-  overflow: auto;
-}
-
-.tasks-table-scroll .MuiTableCell-root {
-  height: 56px;
-  box-sizing: border-box;
-}
-
-.tasks-table-scroll .MuiTableHead-root .MuiTableCell-root {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background-color: var(--color-surface);
 }
 
 @media (max-width: 760px) {

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:4000/tasks";
+const API_URL = "/api/tasks";
 
 const handleResponse = async (response) => {
   if (response.status === 204) {

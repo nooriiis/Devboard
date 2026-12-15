@@ -1,6 +1,6 @@
 .releases-panel {
-    margin-bottom: 28px;
-    padding: 28px;
+    margin-bottom: 16px;
+    padding: 16px;
     border-radius: 12px;
 }
 
@@ -9,7 +9,7 @@
     grid-template-columns: minmax(220px, 360px) 140px;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 .release-meta {
@@ -28,23 +28,7 @@
     color: var(--color-text-secondary);
 }
 
-.releases-table-scroll {
-    max-height: calc(56px * 10);
-    overflow: auto;
-}
-
-.releases-table-scroll .MuiTableHead-root .MuiTableCell-root {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background-color: var(--color-surface);
-}
-
 @media (max-width: 760px) {
-    .releases-body {
-        padding: 24px;
-    }
-
     .release-form {
         grid-template-columns: 1fr;
     }
