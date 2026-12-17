@@ -38,10 +38,6 @@
     padding: 6px 8px 6px 0;
 }
 
-.card-primary {
-    --card-color: var(--color-accent);
-}
-
 .card-disabled {
     --card-color: var(--color-text-disabled);
 }
@@ -58,21 +54,35 @@
     --card-color: #f87171;
 }
 
+.card-blue {
+    --card-color: #1D4ED8;
+}
+
 .tabs {
     margin-top: 12px;
+
+    .MuiTabs-root,
+    .MuiTab-root {
+        min-height: 42px;
+    }
+
+    .MuiTab-root {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        color: var(--color-text-secondary);
+        text-transform: none;
+
+        &.Mui-selected {
+            color: var(--color-text-primary);
+        }
+    }
+
+    .MuiTabs-indicator {
+        background-color: var(--color-text-primary);
+    }
 }
 
 .tabs-body {
     margin-top: 12px;
     min-width: 0;
-}
-
-.tabs .MuiTabs-root,
-.tabs .MuiTab-root {
-    min-height: 42px;
-}
-
-.tabs .MuiTab-root {
-    padding: 6px 12px;
-    font-size: 0.9rem;
 }

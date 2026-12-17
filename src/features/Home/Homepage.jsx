@@ -45,7 +45,7 @@ export default function Homepage() {
       title: "Total Tasks",
       value: totalTasks,
       text: "All tasks in your list",
-      colorClass: "card-primary",
+      colorClass: "card-blue",
       icon: <AssignmentOutlinedIcon color="primary" fontSize="small" />,
     },
     {

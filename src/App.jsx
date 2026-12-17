@@ -10,28 +10,31 @@ import { useState } from "react";
 const darkPalette = {
   mode: "dark",
   background: {
-    default: "#0f1117",
-    paper: "#151922",
+    default: "#10141B",
+    paper: "#191F29",
   },
   primary: {
-    main: "#3B82F6",
+    main: "#CBD5E1",
   },
   secondary: {
-    main: "#60A5FA",
+    main: "#96A5B8",
   },
   success: {
-    main: "#4ADE80",
+    main: "#63D69A",
   },
   warning: {
-    main: "#FACC15",
+    main: "#EFC467",
   },
   error: {
-    main: "#F87171",
+    main: "#F58C8C",
+  },
+  link: {
+    main: "#86B5FF",
   },
   text: {
-    primary: "#F3F4F6",
-    secondary: "#AFB2B6",
-    disabled: "#64748B",
+    primary: "#EDF1F6",
+    secondary: "#ABB7C6",
+    disabled: "#718096",
   },
   divider: "rgba(148, 163, 184, 0.16)",
 };
@@ -39,30 +42,33 @@ const darkPalette = {
 const lightPalette = {
   mode: "light",
   background: {
-    default: "#F6F7F9",
+    default: "#F4F6F9",
     paper: "#FFFFFF",
   },
   primary: {
-    main: "#1677FF",
+    main: "#334155",
   },
   secondary: {
-    main: "#2563EB",
+    main: "#59687A",
   },
   success: {
-    main: "#16A34A",
+    main: "#197344",
   },
   warning: {
-    main: "#D99000",
+    main: "#895D0A",
   },
   error: {
-    main: "#DC2626",
+    main: "#BE363B",
+  },
+  link: {
+    main: "#2563EB",
   },
   text: {
     primary: "#1E293B",
-    secondary: "#64748B",
-    disabled: "#94A3B8",
+    secondary: "#576678",
+    disabled: "#8996A7",
   },
-  divider: "#DCE4EF",
+  divider: "#D7DFE8",
 };
 
 const darkTheme = createTheme({
@@ -91,7 +97,7 @@ const darkTheme = createTheme({
     },
     body2: {
       fontSize: "0.85rem",
-      color: "#afb2b6",
+      color: "#ABB7C6",
     },
     button: {
       textTransform: "none",
@@ -108,7 +114,7 @@ const darkTheme = createTheme({
       styleOverrides: {
         root: {
           backgroundImage: "none",
-          backgroundColor: "#151922",
+          backgroundColor: "#191F29",
           border: "1px solid rgba(148, 163, 184, 0.14)",
         },
       },
@@ -121,7 +127,7 @@ const darkTheme = createTheme({
           paddingInline: 18,
         },
         containedPrimary: {
-          boxShadow: "0 12px 30px rgba(59, 130, 246, 0.28)",
+          boxShadow: "0 12px 30px rgba(9, 14, 22, 0.28)",
         },
       },
     },
@@ -140,7 +146,7 @@ const darkTheme = createTheme({
           borderColor: "rgba(148, 163, 184, 0.14)",
         },
         head: {
-          color: "#afb2b6",
+          color: "#ABB7C6",
           fontWeight: 700,
           fontSize: "0.8rem",
         },
@@ -188,7 +194,7 @@ const lightTheme = createTheme({
         root: ({ theme }) => ({
           backgroundColor: theme.palette.background.paper,
           color: theme.palette.text.primary,
-          boxShadow: "0 1px 0 #DCE4EF",
+          boxShadow: "0 1px 0 #D7DFE8",
           "& .MuiLink-root": {
             color: theme.palette.text.primary,
           },
@@ -220,27 +226,6 @@ const lightTheme = createTheme({
       },
     },
 
-    MuiChip: {
-      styleOverrides: {
-        colorSuccess: {
-          backgroundColor: "#DCFCE7",
-          color: "#15803D",
-        },
-        colorWarning: {
-          backgroundColor: "#FEF3C7",
-          color: "#A16207",
-        },
-        colorError: {
-          backgroundColor: "#FEE2E2",
-          color: "#B91C1C",
-        },
-        colorPrimary: {
-          backgroundColor: "#DBEAFE",
-          color: "#1D4ED8",
-        },
-      },
-    },
-
     MuiButton: {
       styleOverrides: {
         root: {
@@ -248,7 +233,7 @@ const lightTheme = createTheme({
           paddingInline: 18,
         },
         containedPrimary: {
-          boxShadow: "0 8px 20px rgba(59, 130, 246, 0.18)",
+          boxShadow: "0 8px 20px rgba(45, 59, 78, 0.14)",
         },
       },
     },
@@ -256,7 +241,7 @@ const lightTheme = createTheme({
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: "#EDF3FA",
+          backgroundColor: "#EAF0F6",
         },
       },
     },
@@ -305,8 +290,8 @@ export default function App() {
             "--color-text-secondary": theme.palette.text.secondary,
             "--color-text-disabled": theme.palette.text.disabled,
             "--color-border": theme.palette.divider,
-            "--color-accent": theme.palette.primary.main,
-            "--color-accent-blue": theme.palette.secondary.main,
+            "--color-primary": theme.palette.primary.main,
+            "--color-secondary": theme.palette.secondary.main,
             "--color-success": theme.palette.success.main,
             "--color-warning": theme.palette.warning.main,
             "--color-error": theme.palette.error.main,

@@ -310,12 +310,18 @@ export default function TasksTable() {
             />
 
             <Button
-              variant="contained"
+              variant="outlined"
               size="small"
               startIcon={<AddIcon />}
               onClick={handleAddRow}
               disabled={editingRowId !== null}
-              sx={{ color: "var(--color-text-primary)" }}
+              sx={{
+                color: "var(--color-text-primary)",
+                borderColor: "var(--text)",
+                "&:hover": {
+                  borderColor: "var(--color-border)",
+                },
+              }}
             >
               Add Row
             </Button>
@@ -394,7 +400,7 @@ export default function TasksTable() {
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 0.5,
-                            color: "secondary.main",
+                            color: "link.main",
                             fontWeight: 600,
                           }}
                         >
@@ -570,14 +576,14 @@ export default function TasksTable() {
                       ) : (
                         <>
                           <IconButton
-                            color="primary"
+                            color="secondary"
                             onClick={() => handleEditRow(task)}
                           >
                             <EditIcon />
                           </IconButton>
 
                           <IconButton
-                            color="error"
+                            color="secondary"
                             onClick={() => setTaskIdPendingDelete(task.id)}
                           >
                             <DeleteIcon />
