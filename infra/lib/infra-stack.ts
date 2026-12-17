@@ -11,6 +11,7 @@ import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import { HttpOrigin, S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import * as s3 from "aws-cdk-lib/aws-s3";
+import { Secret } from "aws-cdk-lib/aws-secretsmanager";
 import { Construct } from "constructs";
 
 export class InfraStack extends cdk.Stack {
@@ -96,8 +97,14 @@ export class InfraStack extends cdk.Stack {
     };
 
     // This Lambda runs the Express app through server/lambda/lambda.js.
+    const originSecret = new Secret(this, "ApiOriginSecret", {
+      generateSecretString: { excludePunctuation: true },
+    });
+    // CloudFormation resolves this reference when configuring CloudFront and Lambda.
+    const originToken = originSecret.secretValue.unsafeUnwrap();
     const backend = new NodejsFunction(this, "Backend", {
       ...databaseLambdaProps,
+      environment: { ...databaseLambdaProps.environment, API_ORIGIN_TOKEN: originToken },
       entry: resolve(projectRoot, "server/lambda/lambda.js"),
       bundling: { bundleAwsSDK: true },
       timeout: cdk.Duration.seconds(15),
@@ -168,10 +175,6 @@ export class InfraStack extends cdk.Stack {
         integration: backendIntegration,
       });
     }
-    // Show the deployed health URL in the stack outputs.
-    new cdk.CfnOutput(this, "BackendHealthUrl", {
-      value: `${api.apiEndpoint}/health`,
-    });
 
     // Store the frontend files in a private bucket.
     const frontendBucket = new s3.Bucket(this, "FrontendBucket", {
@@ -180,17 +183,46 @@ export class InfraStack extends cdk.Stack {
       enforceSSL: true,
     });
 
-    // Keep /api on the browser URL and remove it before forwarding to Express.
-    const stripApiPrefix = new cloudfront.Function(this, "StripApiPrefix", {
+    const octet = "(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])";
+    const cidr = `(?:${octet}\\.){3}${octet}/(?:3[0-2]|[12][0-9]|[1-9])`;
+    const vpnRanges = new cdk.CfnParameter(this, "VpnRanges", {
+      type: "String",
+      noEcho: true,
+      allowedPattern: `${cidr}(?:,${cidr})*`,
+      constraintDescription: "Provide comma-separated IPv4 CIDRs with prefix lengths 1 to 32.",
+    });
+
+    // Check the connecting viewer before serving either cached files or API requests.
+    const vpnAccess = new cloudfront.Function(this, "VpnAccess", {
       runtime: cloudfront.FunctionRuntime.JS_2_0,
       code: cloudfront.FunctionCode.fromInline(`
+        function ipv4Number(ip) {
+          return ip.split('.').reduce(function (value, octet) {
+            return value * 256 + Number(octet);
+          }, 0);
+        }
+
         function handler(event) {
+          var ip = event.viewer.ip;
+          if (ip.indexOf(':') !== -1) return { statusCode: 403 };
+          var viewer = ipv4Number(ip);
+          var allowed = '${vpnRanges.valueAsString}'.split(',').some(function (cidr) {
+            var parts = cidr.split('/');
+            var size = Math.pow(2, 32 - Number(parts[1]));
+            return Math.floor(viewer / size) === Math.floor(ipv4Number(parts[0]) / size);
+          });
+          if (!allowed) return { statusCode: 403 };
+
           var request = event.request;
-          request.uri = request.uri.slice(4);
+          if (request.uri.indexOf('/api/') === 0) request.uri = request.uri.slice(4);
           return request;
         }
       `),
     });
+    const viewerRequest = {
+      function: vpnAccess,
+      eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+    };
     const apiDomain = cdk.Fn.select(2, cdk.Fn.split("/", api.apiEndpoint));
 
     // CloudFront serves static files from S3 and forwards API requests separately.
@@ -198,21 +230,20 @@ export class InfraStack extends cdk.Stack {
       defaultRootObject: "index.html",
       defaultBehavior: {
         origin: S3BucketOrigin.withOriginAccessControl(frontendBucket),
+        functionAssociations: [viewerRequest],
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       },
       additionalBehaviors: {
         "/api/*": {
           origin: new HttpOrigin(apiDomain, {
+            customHeaders: { "x-devboard-origin": originToken },
             protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
           }),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          functionAssociations: [{
-            function: stripApiPrefix,
-            eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
-          }],
+          functionAssociations: [viewerRequest],
         },
       },
     });

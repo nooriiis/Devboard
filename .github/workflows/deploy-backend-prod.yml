@@ -52,7 +52,12 @@ jobs:
 
       - name: Deploy InfraStack
         working-directory: infra
-        run: npx cdk deploy InfraStack --ci --require-approval never
+        env:
+          VPN_RANGES: ${{ secrets.ALLOWED_IPS_SCANIA_VPN }}
+        run: |
+          test -n "$VPN_RANGES"
+          npx cdk deploy InfraStack --ci --require-approval never \
+            --parameters "InfraStack:VpnRanges=$VPN_RANGES"
 
       - name: Apply pending migrations
         run: |
