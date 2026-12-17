@@ -271,13 +271,13 @@ export default function Releases() {
                       ) : (
                         <>
                           <IconButton
-                            color="primary"
+                            color="secondary"
                             onClick={() => handleStartEdit(release)}
                           >
                             <EditIcon />
                           </IconButton>
                           <IconButton
-                            color="error"
+                            color="secondary"
                             disabled={taskCount > 0}
                             onClick={() => handleDeleteRelease(release.id)}
                           >
